@@ -1,13 +1,13 @@
 [package]
 name = "typed-cedar-build"
-description = "Generate typed-cedar Rust code from a Cedar schema, in build.rs or as a checked-in file"
-keywords = ["cedar", "authorization", "codegen", "build", "schema"]
-categories = ["authentication", "development-tools::build-utils"]
 version.workspace = true
+description = "Generate typed-cedar Rust code from a Cedar schema, in build.rs or as a checked-in file"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+keywords = ["cedar", "authorization", "codegen", "build", "schema"]
+categories = ["authentication", "development-tools::build-utils"]
 
 [dependencies]
 typed-cedar-ir = { workspace = true, features = ["tokens"] }

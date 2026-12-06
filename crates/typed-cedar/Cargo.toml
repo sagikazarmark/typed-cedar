@@ -1,14 +1,14 @@
 [package]
 name = "typed-cedar"
-description = "Typed Cedar entities, actions, requests and schemas for Rust: derive them, generate them from a schema, or check one against the other"
-keywords = ["cedar", "authorization", "derive", "policy"]
-categories = ["authentication", "rust-patterns"]
-readme = "../../README.md"
 version.workspace = true
+description = "Typed Cedar entities, actions, requests and schemas for Rust: derive them, generate them from a schema, or check one against the other"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+keywords = ["cedar", "authorization", "derive", "policy"]
+categories = ["authentication", "rust-patterns"]
+readme = "../../README.md"
 
 [features]
 default = ["ipaddr", "decimal", "datetime"]
