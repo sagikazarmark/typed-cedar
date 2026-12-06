@@ -1,0 +1,19 @@
+[package]
+name = "photoapp"
+version = "0.0.0"
+edition.workspace = true
+publish = false
+license.workspace = true
+
+[package.metadata.typed-cedar]
+namespace = "PhotoApp"
+
+[dependencies]
+typed-cedar = { workspace = true, features = ["testing"] }
+identity = { path = "../identity" }
+cedar-policy = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,26 @@
+{ pkgs, ... }:
+
+{
+  packages = with pkgs; [
+    just
+    jq
+
+    cargo-audit
+    cargo-deny
+    # Inspecting what the derive and schema macros generate.
+    cargo-expand
+    cargo-hack
+    cargo-release
+    cargo-semver-checks
+    cargo-watch
+  ];
+
+  languages = {
+    rust = {
+      enable = true;
+      channel = "stable";
+
+      lld.enable = true;
+    };
+  };
+}

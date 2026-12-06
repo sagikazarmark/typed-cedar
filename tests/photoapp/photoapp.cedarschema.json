@@ -1,0 +1,278 @@
+{
+  "Identity": {
+    "commonTypes": {},
+    "entityTypes": {
+      "Org": {},
+      "User": {
+        "memberOfTypes": [
+          "Identity::Org"
+        ],
+        "shape": {
+          "type": "Record",
+          "attributes": {
+            "displayName": {
+              "type": "String"
+            }
+          }
+        },
+        "annotations": {
+          "doc": "A person."
+        }
+      }
+    },
+    "actions": {}
+  },
+  "PhotoApp": {
+    "commonTypes": {
+      "Address": {
+        "type": "Record",
+        "attributes": {
+          "location": {
+            "type": "Record",
+            "attributes": {
+              "lat": {
+                "type": "Long"
+              },
+              "lon": {
+                "type": "Long"
+              }
+            },
+            "required": false
+          },
+          "postalCode": {
+            "type": "String"
+          },
+          "street": {
+            "type": "String"
+          }
+        },
+        "annotations": {
+          "doc": "A postal address."
+        }
+      },
+      "RequestInfo": {
+        "type": "Record",
+        "attributes": {
+          "mfa": {
+            "type": "Boolean"
+          },
+          "sourceIp": {
+            "type": "Extension",
+            "name": "ipaddr"
+          }
+        }
+      }
+    },
+    "entityTypes": {
+      "Album": {
+        "memberOfTypes": [
+          "PhotoApp::Album"
+        ],
+        "shape": {
+          "type": "Record",
+          "attributes": {
+            "region": {
+              "type": "String"
+            },
+            "size": {
+              "type": "Long"
+            }
+          }
+        }
+      },
+      "Photo": {
+        "memberOfTypes": [
+          "PhotoApp::Album"
+        ],
+        "shape": {
+          "type": "Record",
+          "attributes": {
+            "creator": {
+              "type": "Entity",
+              "name": "Identity::User"
+            },
+            "owner": {
+              "type": "Entity",
+              "name": "PhotoApp::User"
+            },
+            "pins": {
+              "type": "Set",
+              "element": {
+                "type": "Record",
+                "attributes": {
+                  "lat": {
+                    "type": "Long"
+                  },
+                  "lon": {
+                    "type": "Long"
+                  }
+                }
+              }
+            },
+            "private": {
+              "type": "Boolean"
+            },
+            "sharedWith": {
+              "type": "Set",
+              "element": {
+                "type": "Entity",
+                "name": "PhotoApp::User"
+              }
+            },
+            "source": {
+              "type": "Extension",
+              "name": "ipaddr"
+            },
+            "visibility": {
+              "type": "Entity",
+              "name": "PhotoApp::Visibility"
+            }
+          }
+        }
+      },
+      "ServiceAccount": {},
+      "Team": {},
+      "User": {
+        "memberOfTypes": [
+          "PhotoApp::UserGroup",
+          "PhotoApp::Team"
+        ],
+        "shape": {
+          "type": "Record",
+          "attributes": {
+            "address": {
+              "type": "PhotoApp::Address",
+              "required": false
+            },
+            "balance": {
+              "type": "Long"
+            },
+            "department": {
+              "type": "String"
+            },
+            "jobLevel": {
+              "type": "Long"
+            },
+            "manager": {
+              "type": "Entity",
+              "name": "PhotoApp::User",
+              "required": false
+            },
+            "plan": {
+              "type": "String"
+            }
+          }
+        },
+        "tags": {
+          "type": "String"
+        },
+        "annotations": {
+          "doc": "A person using PhotoApp."
+        }
+      },
+      "UserGroup": {},
+      "Visibility": {
+        "enum": [
+          "public",
+          "private"
+        ]
+      }
+    },
+    "actions": {
+      "all": {},
+      "commentOnPhoto": {
+        "appliesTo": {
+          "principalTypes": [
+            "PhotoApp::User"
+          ],
+          "resourceTypes": [
+            "PhotoApp::Photo"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "mfa": {
+                "type": "Boolean"
+              },
+              "sourceIp": {
+                "type": "Extension",
+                "name": "ipaddr"
+              },
+              "textLength": {
+                "type": "Long"
+              }
+            }
+          }
+        }
+      },
+      "deletePhoto": {
+        "memberOf": [
+          {
+            "id": "photoActions"
+          }
+        ],
+        "appliesTo": {
+          "principalTypes": [
+            "PhotoApp::User"
+          ],
+          "resourceTypes": [
+            "PhotoApp::Photo"
+          ]
+        }
+      },
+      "editPhoto": {
+        "appliesTo": {
+          "principalTypes": [
+            "PhotoApp::User"
+          ],
+          "resourceTypes": [
+            "PhotoApp::Photo"
+          ],
+          "context": {
+            "type": "PhotoApp::RequestInfo"
+          }
+        }
+      },
+      "photoActions": {
+        "memberOf": [
+          {
+            "id": "all"
+          }
+        ]
+      },
+      "readOnly": {},
+      "viewPhoto": {
+        "memberOf": [
+          {
+            "id": "readOnly"
+          },
+          {
+            "id": "photoActions"
+          }
+        ],
+        "appliesTo": {
+          "principalTypes": [
+            "PhotoApp::User",
+            "PhotoApp::ServiceAccount",
+            "Identity::User"
+          ],
+          "resourceTypes": [
+            "PhotoApp::Photo"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "authenticated": {
+                "type": "Boolean"
+              },
+              "sourceIp": {
+                "type": "Extension",
+                "name": "ipaddr"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

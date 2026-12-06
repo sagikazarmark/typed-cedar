@@ -1,0 +1,29 @@
+error: `#[cedar(id)]` is missing: an entity needs exactly one id field
+ --> tests/ui/structure.rs:4:8
+  |
+4 | struct NoId {
+  |        ^^^^
+
+error: an entity can have at most one `#[cedar(tags)]` field
+  --> tests/ui/structure.rs:15:8
+   |
+15 |     b: BTreeMap<String, String>,
+   |        ^^^^^^^^
+
+error: unknown rule "camelcase"; expected one of: lowercase, UPPERCASE, PascalCase, camelCase, snake_case, SCREAMING_SNAKE_CASE, kebab-case, SCREAMING-KEBAB-CASE
+  --> tests/ui/structure.rs:19:22
+   |
+19 | #[cedar(rename_all = "camelcase")]
+   |                      ^^^^^^^^^^^
+
+error: unknown option `principals`; did you mean `principal`?
+  --> tests/ui/structure.rs:28:9
+   |
+28 | #[cedar(principals = [Photo], resource = Photo)]
+   |         ^^^^^^^^^^
+
+error: an action needs `principal = [...]` (who can do it); for a parent-only action use `#[derive(ActionGroup)]`
+  --> tests/ui/structure.rs:33:8
+   |
+33 | struct NoPrincipal;
+   |        ^^^^^^^^^^^

@@ -1,0 +1,6 @@
+# cargo-audit reads this file; cargo-deny reads deny.toml. Keep the ignores in sync.
+[advisories]
+ignore = [
+  # chrono is unmaintained; it comes in through cedar-policy's datetime extension (see deny.toml).
+  "RUSTSEC-2026-0543",
+]

@@ -1,0 +1,25 @@
+error: attribute `owner` is required in the schema (`owner: User`); remove the `Option`
+ --> tests/ui/fail/attributes.rs:9:12
+  |
+9 |     owner: Option<Uid<User>>,
+  |            ^^^^^^
+
+error: attribute `privat` is not declared for entity `PhotoApp::Photo`; did you mean `private`?
+  --> tests/ui/fail/attributes.rs:10:5
+   |
+10 |     privat: bool,
+   |     ^^^^^^
+
+error: attribute `viewers` is declared as `Set<User>`, but this field is a `Set<String>`
+       note: in the schema: `viewers: Set<User>`
+  --> tests/ui/fail/attributes.rs:11:14
+   |
+11 |     viewers: Vec<String>,
+   |              ^^^
+
+error: entity `PhotoApp::Photo` is missing required attribute `private: Bool`
+       help: add a field (e.g. `pub private: ...`), compute it with `#[cedar(attr(name = "private", with = ...))]`, or mark the struct `#[cedar(partial)]`
+ --> tests/ui/fail/attributes.rs:6:8
+  |
+6 | struct PhotoRow {
+  |        ^^^^^^^^

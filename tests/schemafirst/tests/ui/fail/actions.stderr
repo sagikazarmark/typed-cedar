@@ -1,0 +1,25 @@
+error: action `viewPhoto` does not apply to principal type `PhotoApp::Album`
+       note: schema: `action viewPhoto appliesTo { principal: [User], ... }`
+ --> tests/ui/fail/actions.rs:5:28
+  |
+5 | #[cedar(principal = [User, Album], resource = Photo, rename_all = "camelCase")]
+  |                            ^^^^^
+
+error: attribute `sourceIp` is declared as `ipaddr`, but this field is a `String`
+       note: in the schema: `sourceIp: ipaddr`
+ --> tests/ui/fail/actions.rs:8:16
+  |
+8 |     source_ip: String,
+  |                ^^^^^^
+
+error: action `viewPhotos` is not declared in the schema (namespace `PhotoApp`); did you mean `viewPhoto`?
+  --> tests/ui/fail/actions.rs:14:8
+   |
+14 | struct Typo;
+   |        ^^^^
+
+error: `PhotoApp::Action::"readOnly"` is an action group in the schema (no appliesTo); use `#[derive(ActionGroup)]`
+  --> tests/ui/fail/actions.rs:19:8
+   |
+19 | struct Group;
+   |        ^^^^^

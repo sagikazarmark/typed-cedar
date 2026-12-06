@@ -1,0 +1,17 @@
+error: `u64` may not fit in a Cedar Long (i64); use `i64`, or a computed attribute (`#[cedar(attr(name = "...", with = ...))]`) that converts it
+ --> tests/ui/unsigned.rs:5:12
+  |
+5 |     bytes: u64,
+  |            ^^^
+
+error: Cedar has no floating-point type; use `typed_cedar::types::Decimal` (4 decimal places) instead of `f64`
+ --> tests/ui/unsigned.rs:6:12
+  |
+6 |     ratio: f64,
+  |            ^^^
+
+error: nested `Option` has no Cedar equivalent; an attribute is either present or absent
+ --> tests/ui/unsigned.rs:7:12
+  |
+7 |     maybe: Option<Option<String>>,
+  |            ^^^^^^

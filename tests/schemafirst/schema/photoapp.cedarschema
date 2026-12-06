@@ -1,0 +1,38 @@
+@doc("A shared label.")
+type Label = String;
+
+entity Tenant;
+
+namespace PhotoApp {
+  type RequestInfo = { sourceIp: ipaddr, mfa: Bool };
+
+  entity UserGroup in [Tenant];
+  @doc("A person.\nUses the app.")
+  entity User in [UserGroup] {
+    department: String,
+    jobLevel: Long,
+    manager?: User,
+    @doc("Where they live.")
+    home?: { city: String, zip: String },
+    type: Label,
+    balance: decimal,
+    joined: datetime,
+  } tags String;
+  entity Album in [Album];
+  entity Photo in [Album] { owner: User, private: Bool, viewers: Set<User> };
+  entity Visibility enum ["public", "private", "friends-only"];
+
+  action readOnly;
+  action viewPhoto in [readOnly] appliesTo {
+    principal: [User],
+    resource: [Photo],
+    context: { authenticated: Bool, sourceIp: ipaddr },
+  };
+  action editPhoto appliesTo { principal: [User], resource: [Photo], context: RequestInfo };
+  action deletePhoto appliesTo { principal: [User], resource: [Photo] };
+}
+
+namespace Billing::Core {
+  entity Account { owner: PhotoApp::User, plan: String };
+  action "pay-invoice" appliesTo { principal: [PhotoApp::User], resource: [Account] };
+}

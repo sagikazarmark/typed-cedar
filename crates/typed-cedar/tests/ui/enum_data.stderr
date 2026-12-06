@@ -1,0 +1,7 @@
+error: enum entity types cannot carry data
+       note: Cedar enumerated entity types are a fixed list of ids
+       help: use `#[derive(CedarValue)] #[cedar(as_string)]` for a String attribute instead
+ --> tests/ui/enum_data.rs:4:5
+  |
+4 |     Custom(String),
+  |     ^^^^^^

@@ -1,0 +1,15 @@
+[package]
+name = "identity"
+version = "0.0.0"
+edition.workspace = true
+publish = false
+license.workspace = true
+
+[package.metadata.typed-cedar]
+namespace = "Identity"
+
+[dependencies]
+typed-cedar = { workspace = true }
+
+[lints]
+workspace = true

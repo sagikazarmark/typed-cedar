@@ -1,0 +1,21 @@
+error[E0277]: `schemafirst::structs::photo_app::Album` is not a parent type of `schemafirst::structs::photo_app::User`
+  --> tests/ui/fail/parents.rs:10:13
+   |
+10 |     albums: Vec<Uid<Album>>,
+   |             ^^^ not a parent type of `schemafirst::structs::photo_app::User`
+   |
+   = help: the trait `ParentOf<schemafirst::structs::photo_app::User>` is not implemented for `schemafirst::structs::photo_app::Album`
+   = note: `schemafirst::structs::photo_app::User` declares its parent types with `#[cedar(parent)]` fields typed `Uid<X>` and with `member_of = [...]` (or `in [...]` in the schema); parent fields of other types (id newtypes) need their type in `member_of`
+help: `schemafirst::structs::photo_app::Album` implements trait `ParentOf<E>`
+  --> src/structs.rs
+   |
+   |     ::typed_cedar::entity_type!(pub Album = "PhotoApp::Album" in [Album]);
+   |                                                                   ^^^^^ `ParentOf<schemafirst::structs::photo_app::Album>`
+...
+   |         pub parents: ::std::vec::Vec<::typed_cedar::Uid<Album>>,
+   |                                                         ^^^^^ `ParentOf<schemafirst::structs::photo_app::Photo>`
+note: required by a bound in `typed_cedar::__private::assert_parent`
+  --> $WORKSPACE/crates/typed-cedar/src/lib.rs
+   |
+   |     pub const fn assert_parent<E: crate::EntityType, P: crate::ParentOf<E>>() {}
+   |                                                         ^^^^^^^^^^^^^^^^^^ required by this bound in `assert_parent`

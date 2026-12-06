@@ -1,0 +1,52 @@
+[package]
+name = "typed-cedar"
+description = "Typed Cedar entities, actions, requests and schemas for Rust: derive them, generate them from a schema, or check one against the other"
+keywords = ["cedar", "authorization", "derive", "policy"]
+categories = ["authentication", "rust-patterns"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["ipaddr", "decimal", "datetime"]
+# Cedar extension types (mirroring cedar-policy's features).
+ipaddr = ["cedar-policy/ipaddr"]
+decimal = ["cedar-policy/decimal"]
+datetime = ["cedar-policy/datetime"]
+# Test helpers: schema snapshots, conformance, value validation, policy scenarios.
+testing = []
+# Ecosystem types as attribute values.
+jiff = ["dep:jiff", "datetime"]
+time = ["dep:time", "datetime"]
+rust_decimal = ["dep:rust_decimal", "decimal"]
+ipnet = ["dep:ipnet", "ipaddr"]
+uuid = ["dep:uuid"]
+# Warnings (missing principal/resource entities) as tracing events.
+tracing = ["dep:tracing"]
+
+[dependencies]
+typed-cedar-macros.workspace = true
+typed-cedar-ir.workspace = true
+cedar-policy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+jiff = { workspace = true, optional = true, features = ["std"] }
+time = { workspace = true, optional = true }
+rust_decimal = { workspace = true, optional = true, features = ["std"] }
+ipnet = { workspace = true, optional = true, features = ["std"] }
+uuid = { workspace = true, optional = true, features = ["std"] }
+tracing = { workspace = true, optional = true, features = ["std"] }
+
+[dev-dependencies]
+trybuild.workspace = true
+uuid = { workspace = true, features = ["std", "v4"] }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

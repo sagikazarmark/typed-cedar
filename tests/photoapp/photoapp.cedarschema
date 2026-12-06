@@ -1,0 +1,97 @@
+namespace Identity {
+  entity Org;
+
+  @doc("A person.")
+  entity User in [Org] {
+    displayName: String
+  };
+}
+
+namespace PhotoApp {
+  @doc("A postal address.")
+  type Address = {
+    location?: {
+      lat: Long,
+      lon: Long
+    },
+    postalCode: String,
+    street: String
+  };
+
+  type RequestInfo = {
+    mfa: Bool,
+    sourceIp: ipaddr
+  };
+
+  entity Album in [Album] {
+    region: String,
+    size: Long
+  };
+
+  entity Photo in [Album] {
+    creator: Identity::User,
+    owner: User,
+    pins: Set<{
+      lat: Long,
+      lon: Long
+    }>,
+    private: Bool,
+    sharedWith: Set<User>,
+    source: ipaddr,
+    visibility: Visibility
+  };
+
+  entity ServiceAccount;
+
+  entity Team;
+
+  @doc("A person using PhotoApp.")
+  entity User in [UserGroup, Team] {
+    address?: Address,
+    balance: Long,
+    department: String,
+    jobLevel: Long,
+    manager?: User,
+    plan: String
+  } tags String;
+
+  entity UserGroup;
+
+  entity Visibility enum ["public", "private"];
+
+  action "all";
+
+  action "commentOnPhoto" appliesTo {
+    principal: [User],
+    resource: [Photo],
+    context: {
+      mfa: Bool,
+      sourceIp: ipaddr,
+      textLength: Long
+    }
+  };
+
+  action "deletePhoto" in ["photoActions"] appliesTo {
+    principal: [User],
+    resource: [Photo]
+  };
+
+  action "editPhoto" appliesTo {
+    principal: [User],
+    resource: [Photo],
+    context: RequestInfo
+  };
+
+  action "photoActions" in ["all"];
+
+  action "readOnly";
+
+  action "viewPhoto" in ["readOnly", "photoActions"] appliesTo {
+    principal: [User, ServiceAccount, Identity::User],
+    resource: [Photo],
+    context: {
+      authenticated: Bool,
+      sourceIp: ipaddr
+    }
+  };
+}

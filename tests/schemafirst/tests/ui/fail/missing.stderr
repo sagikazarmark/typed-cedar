@@ -1,0 +1,81 @@
+error: attribute `manager` is optional in the schema (`manager?: User`)
+       help: use `Option<schemafirst::authz::schema::photo_app::User>`
+  --> tests/ui/fail/missing.rs:10:14
+   |
+10 |     manager: schemafirst::authz::schema::photo_app::User,
+   |              ^^^^^^^^^^^
+
+error: entity `PhotoApp::User` is missing required attributes `balance: decimal`, `jobLevel: Long`, `joined: datetime`, `type: String`
+       help: add a field (e.g. `pub balance: ...`), compute it with `#[cedar(attr(name = "balance", with = ...))]`, or mark the struct `#[cedar(partial)]`
+ --> tests/ui/fail/missing.rs:6:8
+  |
+6 | struct UserRow {
+  |        ^^^^^^^
+
+error[E0277]: the trait bound `schemafirst::authz::schema::photo_app::User: typed_cedar::__private::AttrValue` is not satisfied
+ --> tests/ui/fail/missing.rs:4:10
+  |
+4 | #[derive(Entity)]
+  |          ^^^^^^ the trait `CedarValue` is not implemented for `schemafirst::authz::schema::photo_app::User`
+  |
+  = help: the following other types implement trait `CedarValue`:
+            &T
+            &mut T
+            Arc<T>
+            BTreeSet<T>
+            Box<T>
+            Cow<'_, str>
+            HashSet<T, S>
+            Home
+          and $N others
+  = note: required for `schemafirst::authz::schema::photo_app::User` to implement `typed_cedar::__private::AttrValue`
+note: required by a bound in `typed_cedar::__private::push_attr`
+ --> $WORKSPACE/crates/typed-cedar/src/lib.rs
+  |
+  |     pub fn push_attr<T: AttrValue + ?Sized>(
+  |                         ^^^^^^^^^ required by this bound in `push_attr`
+  = note: this error originates in the derive macro `Entity` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `schemafirst::authz::schema::photo_app::User: typed_cedar::__private::AttrValue` is not satisfied
+  --> tests/ui/fail/missing.rs:10:14
+   |
+10 |     manager: schemafirst::authz::schema::photo_app::User,
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `CedarValue` is not implemented for `schemafirst::authz::schema::photo_app::User`
+   |
+   = help: the following other types implement trait `CedarValue`:
+             &T
+             &mut T
+             Arc<T>
+             BTreeSet<T>
+             Box<T>
+             Cow<'_, str>
+             HashSet<T, S>
+             Home
+           and $N others
+   = note: required for `schemafirst::authz::schema::photo_app::User` to implement `typed_cedar::__private::AttrValue`
+note: required by a bound in `typed_cedar::__private::attr`
+  --> $WORKSPACE/crates/typed-cedar/src/lib.rs
+   |
+   |     pub fn attr<T: AttrValue + ?Sized>(
+   |                    ^^^^^^^^^ required by this bound in `attr`
+
+error[E0277]: `schemafirst::authz::schema::photo_app::User` can't be used as a Cedar value
+  --> tests/ui/fail/missing.rs:10:14
+   |
+10 |     manager: schemafirst::authz::schema::photo_app::User,
+   |              ^^^^^^^^^^^ not a Cedar value
+   |
+   = help: the trait `CedarValue` is not implemented for `schemafirst::authz::schema::photo_app::User`
+   = note: Cedar values: strings, integers up to i64/u32, bool, sets, typed ids (`Uid<E>`, `#[derive(EntityId)]`), `#[derive(Record)]` structs and extension types
+   = note: for your own types implement `typed_cedar::CedarValue`; for foreign types use `#[cedar(with = path::to::module)]`
+   = help: the following other types implement trait `CedarValue`:
+             &T
+             &mut T
+             Arc<T>
+             BTreeSet<T>
+             Box<T>
+             Cow<'_, str>
+             HashSet<T, S>
+             Home
+           and $N others
+   = note: required for `schemafirst::authz::schema::photo_app::User` to implement `typed_cedar::__private::AttrValue`

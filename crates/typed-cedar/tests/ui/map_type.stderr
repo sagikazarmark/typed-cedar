@@ -1,0 +1,5 @@
+error: Cedar has no map type; use `#[cedar(tags)]` for entity tags (one per entity), or a `#[derive(Record)]` struct
+ --> tests/ui/map_type.rs:7:12
+  |
+7 |     prefs: HashMap<String, String>,
+  |            ^^^^^^^

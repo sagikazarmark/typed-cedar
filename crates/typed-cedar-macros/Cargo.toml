@@ -1,0 +1,23 @@
+[package]
+name = "typed-cedar-macros"
+description = "Procedural macros for typed-cedar; use typed-cedar instead"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]
+typed-cedar-ir = { workspace = true, features = ["tokens"] }
+proc-macro2.workspace = true
+quote.workspace = true
+syn.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,25 @@
+[package]
+name = "schemafirst"
+version = "0.0.0"
+edition.workspace = true
+publish = false
+license.workspace = true
+
+[package.metadata.typed-cedar]
+schema = "crate::authz::schema"
+
+[dependencies]
+typed-cedar = { workspace = true, features = ["testing"] }
+cedar-policy = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[build-dependencies]
+typed-cedar-build = { workspace = true }
+
+[dev-dependencies]
+trybuild = { workspace = true }
+typed-cedar-build = { workspace = true }
+
+[lints]
+workspace = true

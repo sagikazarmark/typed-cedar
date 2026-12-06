@@ -1,0 +1,17 @@
+error: enum id "privat" is not declared for `PhotoApp::Visibility` (schema: ["public", "private", "friends-only"]); did you mean "private"?
+ --> tests/ui/fail/enums.rs:5:5
+  |
+5 |     Privat,
+  |     ^^^^^^
+
+error: `PhotoApp::Visibility` is missing enum ids ["private", "friends-only"] declared in the schema
+ --> tests/ui/fail/enums.rs:3:6
+  |
+3 | enum Visibility {
+  |      ^^^^^^^^^^
+
+error: `Usr` is not an entity type of the schema; did you mean `User`?
+ --> tests/ui/fail/enums.rs:9:55
+  |
+9 | #[cedar(schema = schemafirst::authz::schema, entity = Usr)]
+  |                                                       ^^^
