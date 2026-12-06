@@ -520,7 +520,7 @@ checksum = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"
 
 [[package]]
 name = "identity"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "typed-cedar",
 ]
@@ -923,7 +923,7 @@ dependencies = [
 
 [[package]]
 name = "photoapp"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cedar-policy",
  "identity",
@@ -1207,7 +1207,7 @@ dependencies = [
 
 [[package]]
 name = "schemafirst"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cedar-policy",
  "serde",
@@ -1611,7 +1611,7 @@ checksum = "6af6ae20167a9ece4bcb41af5b80f8a1f1df981f6391189ce00fd257af04126a"
 
 [[package]]
 name = "typed-cedar"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cedar-policy",
  "ipnet",
@@ -1629,7 +1629,7 @@ dependencies = [
 
 [[package]]
 name = "typed-cedar-build"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cedar-policy",
  "prettyplease",
@@ -1642,7 +1642,7 @@ dependencies = [
 
 [[package]]
 name = "typed-cedar-ir"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1652,7 +1652,7 @@ dependencies = [
 
 [[package]]
 name = "typed-cedar-macros"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "proc-macro2",
  "quote",

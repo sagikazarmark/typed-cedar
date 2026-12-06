@@ -3,17 +3,17 @@ members = ["crates/*", "tests/*"]
 resolver = "3"
 
 [workspace.package]
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/sagikazarmark/typed-cedar"
 
 [workspace.dependencies]
-typed-cedar = { path = "crates/typed-cedar", version = "0.0.0" }
-typed-cedar-macros = { path = "crates/typed-cedar-macros", version = "0.0.0" }
-typed-cedar-ir = { path = "crates/typed-cedar-ir", version = "0.0.0" }
-typed-cedar-build = { path = "crates/typed-cedar-build", version = "0.0.0" }
+typed-cedar = { path = "crates/typed-cedar", version = "0.1.0" }
+typed-cedar-macros = { path = "crates/typed-cedar-macros", version = "0.1.0" }
+typed-cedar-ir = { path = "crates/typed-cedar-ir", version = "0.1.0" }
+typed-cedar-build = { path = "crates/typed-cedar-build", version = "0.1.0" }
 
 cedar-policy = { version = "4.15", default-features = false }
 proc-macro2 = "1"
