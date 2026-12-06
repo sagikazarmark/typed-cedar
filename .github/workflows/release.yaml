@@ -102,7 +102,7 @@ jobs:
     name: Publish to crates.io
     needs: bump
     runs-on: ubuntu-latest
-    environment: release
+    environment: crates
 
     permissions:
       contents: read
