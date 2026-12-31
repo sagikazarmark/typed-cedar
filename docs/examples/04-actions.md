@@ -123,7 +123,8 @@ pub enum PhotoAction {
 
 This generates:
 - `From<ViewPhoto> for PhotoAction` and the like;
-- the `ActionSet` trait: `uid(&self)`, `to_context(&self)`, `schema()`, and `action_entities()` (action entities, including the group hierarchy);
+- the `ActionSet` trait: `uid(&self)` and `to_context(&self)`;
+- the `DescribeActionSet` trait: `schema()` and `action_entities()` (action entities, including the group hierarchy);
 - `PhotoAction::schema()` as an inherent function too: a `SchemaBuilder` with every variant as a root (see 06);
 - `PhotoAction::CEDAR_IDS` (every action id) and `action.cedar_id()`;
 - `PhotoAction::from_id(..)`, `FromStr` and `TryFrom<&EntityUid>` for actions without context (unit structs);

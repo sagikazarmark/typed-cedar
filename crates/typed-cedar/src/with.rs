@@ -1,5 +1,5 @@
 //! Modules for `#[cedar(with = ...)]`, for foreign types that can't implement
-//! [`CedarValue`](crate::CedarValue) (the orphan rule).
+//! `CedarValue` (the orphan rule).
 //!
 //! A `with` module provides a `Kind` type and a `to_expr` function:
 //!
@@ -17,6 +17,7 @@ pub mod display {
     /// `String`.
     pub type Kind = crate::kinds::Str;
 
+    #[cfg(feature = "engine")]
     pub fn to_expr<T: std::fmt::Display + ?Sized>(value: &T) -> cedar_policy::RestrictedExpression {
         cedar_policy::RestrictedExpression::new_string(value.to_string())
     }

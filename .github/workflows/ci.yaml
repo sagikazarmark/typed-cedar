@@ -77,6 +77,9 @@ jobs:
       - name: Test
         run: just test
 
+      - name: Check standalone client and engine feature boundaries
+        run: just client
+
       - name: Package
         run: just package
 

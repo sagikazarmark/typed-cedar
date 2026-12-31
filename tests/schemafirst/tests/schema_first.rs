@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use schemafirst::{authz::schema, ids::UserId, rows, structs};
 use typed_cedar::{
-    Action, Authorizer, Loader, SerdeContext, ToEntity, Uid,
+    Action, Authorizer, CedarAction, Loader, SerdeContext, ToEntity, Uid,
     testing::{self, CheckExt, Mode},
 };
 

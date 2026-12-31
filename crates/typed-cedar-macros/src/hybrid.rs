@@ -53,6 +53,7 @@ const ALL_KEYS: &[&str] = &[
     "principal",
     "resource",
     "context",
+    "metadata_only",
     "common_type",
 ];
 

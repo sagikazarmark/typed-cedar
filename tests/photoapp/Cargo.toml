@@ -9,7 +9,7 @@ license.workspace = true
 namespace = "PhotoApp"
 
 [dependencies]
-typed-cedar = { workspace = true, features = ["testing"] }
+typed-cedar = { workspace = true, features = ["default", "testing"] }
 identity = { path = "../identity" }
 cedar-policy = { workspace = true }
 serde = { workspace = true }

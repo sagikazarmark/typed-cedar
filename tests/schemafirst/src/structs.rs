@@ -2,14 +2,12 @@
 
 /// The Cedar schema this module was generated from.
 pub const SCHEMA_SOURCE: &str = "@doc(\"A shared label.\")\ntype Label = String;\n\nentity Tenant;\n\nnamespace Billing::Core {\n  entity Account {\n    owner: PhotoApp::User,\n    plan: String\n  };\n\n  action \"pay-invoice\" appliesTo {\n    principal: [PhotoApp::User],\n    resource: [Account]\n  };\n}\n\nnamespace PhotoApp {\n  type RequestInfo = {\n    mfa: Bool,\n    sourceIp: ipaddr\n  };\n\n  entity Album in [Album];\n\n  entity Photo in [Album] {\n    owner: User,\n    private: Bool,\n    viewers: Set<User>\n  };\n\n  @doc(\"A person.\\nUses the app.\")\n  entity User in [UserGroup] {\n    balance: decimal,\n    department: String,\n    @doc(\"Where they live.\")\n    home?: {\n      city: String,\n      zip: String\n    },\n    jobLevel: Long,\n    joined: datetime,\n    manager?: User,\n    type: Label\n  } tags String;\n\n  entity UserGroup in [Tenant];\n\n  entity Visibility enum [\"public\", \"private\", \"friends-only\"];\n\n  action \"deletePhoto\" appliesTo {\n    principal: [User],\n    resource: [Photo]\n  };\n\n  action \"editPhoto\" appliesTo {\n    principal: [User],\n    resource: [Photo],\n    context: RequestInfo\n  };\n\n  action \"readOnly\";\n\n  action \"viewPhoto\" in [\"readOnly\"] appliesTo {\n    principal: [User],\n    resource: [Photo],\n    context: {\n      authenticated: Bool,\n      sourceIp: ipaddr\n    }\n  };\n}\n";
-/// The schema, parsed once.
-pub fn schema() -> &'static ::typed_cedar::__private::cedar_policy::Schema {
-    static SCHEMA: ::typed_cedar::__private::LazyLock<
-        ::typed_cedar::__private::cedar_policy::Schema,
-    > = ::typed_cedar::__private::LazyLock::new(|| {
-        ::typed_cedar::__private::parse_schema(SCHEMA_SOURCE)
-    });
-    &SCHEMA
+::typed_cedar::__private::if_engine! {
+    #[doc = r" The schema, parsed once."] pub fn schema() -> & 'static
+    ::typed_cedar::__private::cedar_policy::Schema { static SCHEMA :
+    ::typed_cedar::__private::LazyLock < ::typed_cedar::__private::cedar_policy::Schema >
+    = ::typed_cedar::__private::LazyLock::new(||
+    ::typed_cedar::__private::parse_schema(SCHEMA_SOURCE)); & SCHEMA }
 }
 /// A shared label.
 pub type Label = ::std::string::String;

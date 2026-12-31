@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use photoapp::*;
 use typed_cedar::{
-    Action, Authorizer, EntityType, Loader, Request, ToEntity, ToUid, Uid,
+    Authorizer, CedarAction, EntityType, Loader, Request, ToEntity, ToUid, Uid,
     testing::{self, CheckExt, Mode},
 };
 

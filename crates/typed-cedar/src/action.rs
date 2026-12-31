@@ -1,14 +1,17 @@
 //! Actions, action groups and action sets.
 
-use cedar_policy::{Context, Entity, EntityUid};
-use typed_cedar_ir as ir;
-
-use crate::{EntityType, SchemaBuilder, SchemaGen};
+use crate::EntityType;
+#[cfg(feature = "engine")]
+use {
+    crate::{SchemaBuilder, SchemaGen},
+    cedar_policy::{Context, Entity, EntityUid},
+    typed_cedar_ir as ir,
+};
 
 /// A requestable action. Its fields are the request context, so a request can't be built with
 /// the wrong context. Implemented by `#[derive(Action)]`.
 ///
-/// Not a [`ToUid`](crate::ToUid): all actions of a namespace share the `NS::Action` type.
+/// All actions of a namespace share the `NS::Action` type.
 #[diagnostic::on_unimplemented(
     message = "`{Self}` is not a requestable action",
     label = "not an action",
@@ -20,6 +23,24 @@ pub trait Action {
     /// The action id (`viewPhoto`).
     const ID: &'static str;
 
+    /// The action, if it has no context (unit structs); used to parse action ids.
+    #[doc(hidden)]
+    fn __unit() -> Option<Self>
+    where
+        Self: Sized,
+    {
+        None
+    }
+}
+
+/// An action that can supply the UID and context of a Cedar request.
+#[cfg(feature = "engine")]
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` is not a requestable Cedar action",
+    label = "not a Cedar action",
+    note = "derive `Action` for a requestable action; action groups cannot be requested"
+)]
+pub trait CedarAction: Action {
     /// The action's uid (`PhotoApp::Action::"viewPhoto"`).
     fn uid() -> &'static EntityUid;
 
@@ -33,19 +54,14 @@ pub trait Action {
     /// The Cedar type names of the allowed resources.
     #[doc(hidden)]
     fn __resource_types() -> &'static [&'static str];
+}
 
+/// An action that can be used as a code-first schema root.
+#[cfg(feature = "engine")]
+pub trait DescribeAction: Action {
     /// Registers the action, its parents and every type it references.
     #[doc(hidden)]
     fn __describe(generator: &mut SchemaGen);
-
-    /// The action, if it has no context (unit structs); used to parse action ids.
-    #[doc(hidden)]
-    fn __unit() -> Option<Self>
-    where
-        Self: Sized,
-    {
-        None
-    }
 }
 
 /// A parent-only action (no `appliesTo`): policies use `action in PhotoApp::Action::"readOnly"`.
@@ -53,15 +69,24 @@ pub trait Action {
 pub trait ActionGroup {
     const NAMESPACE: &'static str;
     const ID: &'static str;
+}
 
+/// The Cedar UID of an action group.
+#[cfg(feature = "engine")]
+pub trait CedarActionGroup: ActionGroup {
     fn uid() -> &'static EntityUid;
+}
 
+/// An action group that can be registered in a schema.
+#[cfg(feature = "engine")]
+pub trait DescribeActionGroup: ActionGroup {
     #[doc(hidden)]
     fn __describe(generator: &mut SchemaGen);
 }
 
 /// Types usable in `member_of = [...]` of an action or group: groups and actions.
 #[doc(hidden)]
+#[cfg(feature = "engine")]
 pub trait ActionParent {
     fn __register(generator: &mut SchemaGen) -> ir::ActionRef;
 }
@@ -87,18 +112,23 @@ pub trait ResourceOf<A: Action>: EntityType {}
 /// `A` accepts principals of type `E` (the bound check APIs use: with the action in `Self`
 /// position, rustc resolves the action from the argument before checking the principal).
 #[doc(hidden)]
+#[cfg(feature = "engine")]
 pub trait AcceptsPrincipal<E: ?Sized> {}
 
+#[cfg(feature = "engine")]
 impl<A: Action, E: PrincipalOf<A> + ?Sized> AcceptsPrincipal<E> for A {}
 
 /// `A` accepts resources of type `E`; see [`AcceptsPrincipal`].
 #[doc(hidden)]
+#[cfg(feature = "engine")]
 pub trait AcceptsResource<E: ?Sized> {}
 
+#[cfg(feature = "engine")]
 impl<A: Action, E: ResourceOf<A> + ?Sized> AcceptsResource<E> for A {}
 
 /// An enum over action types, for dynamic dispatch (e.g. middleware mapping routes to actions).
 /// Implemented by `#[derive(ActionSet)]`.
+#[cfg(feature = "engine")]
 pub trait ActionSet {
     /// The uid of the action this value holds.
     fn uid(&self) -> &'static EntityUid;
@@ -106,6 +136,14 @@ pub trait ActionSet {
     /// The context of the action this value holds.
     fn to_context(&self) -> Context;
 
+    /// The Cedar type names of the principals and resources the held action allows.
+    #[doc(hidden)]
+    fn __applies_to(&self) -> (&'static [&'static str], &'static [&'static str]);
+}
+
+/// An action set that can be registered in a schema.
+#[cfg(feature = "engine")]
+pub trait DescribeActionSet {
     /// A schema builder with every action of the set as a root.
     fn schema() -> SchemaBuilder;
 
@@ -117,16 +155,13 @@ pub trait ActionSet {
         crate::schema::action_entities(generator.ir())
     }
 
-    /// The Cedar type names of the principals and resources the held action allows.
-    #[doc(hidden)]
-    fn __applies_to(&self) -> (&'static [&'static str], &'static [&'static str]);
-
     #[doc(hidden)]
     fn __describe(generator: &mut SchemaGen);
 }
 
 /// The uid of an action, parsed once.
 #[doc(hidden)]
+#[cfg(feature = "engine")]
 pub fn __action_uid(namespace: &str, id: &str) -> EntityUid {
     let ty = ir::names::join(namespace, "Action");
     let ty: cedar_policy::EntityTypeName = ty

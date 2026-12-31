@@ -344,7 +344,7 @@ pub fn describe_attrs(fields: &[Field], computed: &[Computed]) -> TokenStream {
                 let t = &f.ty;
                 let k = krate();
                 out.extend(quote_spanned! {span=>
-                    attrs.attrs.extend(<#t as #k::Record>::__describe_fields(g).attrs);
+                    attrs.attrs.extend(<#t as #k::DescribeRecord>::__describe_fields(g).attrs);
                 });
             }
             _ => {}

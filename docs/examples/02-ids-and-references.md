@@ -22,6 +22,8 @@ let u: Uid<User> = r#"PhotoApp::User::"alice""#.parse()?;
 ```
 
 `Uid<E>` is `Clone + Eq + Ord + Hash + Send + Sync` whatever `E` is. With serde it (de)serializes as the bare id string.
+Construction and bare IDs work [without the engine](11-clients.md). Cedar conversions, `Display`
+and parsing Cedar syntax require `engine`.
 
 `Uid::new` exists only for standard entity types. Enum entities (01) are referenced by their values: `Visibility::Public`, not `Uid::<Visibility>::new("public")`.
 

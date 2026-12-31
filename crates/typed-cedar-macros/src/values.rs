@@ -44,63 +44,70 @@ pub fn entity_id(input: &DeriveInput) -> syn::Result<TokenStream> {
     };
 
     Ok(quote_spanned! {ident.span()=>
-        impl #k::ToUid for #ident {
+        impl #k::EntityRef for #ident {
             type Entity = #entity;
-            fn entity_id(&self) -> #p::cedar_policy::EntityId {
-                #p::cedar_policy::EntityId::new(::std::string::ToString::to_string(&self.#field))
-            }
         }
-
-        impl #k::CedarValue for #ident {
+        impl #k::ValueType for #ident {
             type Kind = #k::kinds::Entity<#entity>;
-            fn to_expr(&self) -> #p::cedar_policy::RestrictedExpression {
-                #p::cedar_policy::RestrictedExpression::new_entity_uid(#k::ToUid::uid(self))
-            }
-        }
-
-        impl ::core::convert::From<#ident> for #p::cedar_policy::EntityUid {
-            fn from(id: #ident) -> Self { #k::ToUid::uid(&id) }
-        }
-
-        impl ::core::convert::From<&#ident> for #p::cedar_policy::EntityUid {
-            fn from(id: &#ident) -> Self { #k::ToUid::uid(id) }
         }
 
         impl ::core::convert::From<#ident> for #k::Uid<#entity> {
             fn from(id: #ident) -> Self {
-                #k::Uid::new_unchecked(::std::string::ToString::to_string(&id.#field))
+                #k::Uid::new(::std::string::ToString::to_string(&id.#field))
             }
         }
 
-        impl ::core::convert::TryFrom<&#p::cedar_policy::EntityUid> for #ident
-        where
-            for<'__a> #inner_ty: ::core::str::FromStr,
-            for<'__a> <#inner_ty as ::core::str::FromStr>::Err: ::core::fmt::Display,
-        {
-            type Error = #k::UidError;
-            /// Checks the entity type, then parses the id with the inner type's `FromStr`.
-            fn try_from(euid: &#p::cedar_policy::EntityUid) -> ::core::result::Result<Self, Self::Error> {
-                #p::check_type::<#entity>(euid)?;
-                let id = euid.id().unescaped();
-                match <#inner_ty as ::core::str::FromStr>::from_str(id) {
-                    ::core::result::Result::Ok(v) => ::core::result::Result::Ok(#construct),
-                    ::core::result::Result::Err(e) => ::core::result::Result::Err(#k::UidError::InvalidId {
-                        type_name: <#entity as #k::EntityType>::TYPE_NAME,
-                        id: ::std::string::String::from(id),
-                        reason: ::std::string::ToString::to_string(&e),
-                    }),
+        #p::if_engine! {
+            impl #k::ToUid for #ident {
+                fn entity_id(&self) -> #p::cedar_policy::EntityId {
+                    #p::cedar_policy::EntityId::new(::std::string::ToString::to_string(&self.#field))
                 }
             }
-        }
 
-        impl ::core::convert::TryFrom<#p::cedar_policy::EntityUid> for #ident
-        where
-            for<'__a> #inner_ty: ::core::str::FromStr,
-            for<'__a> <#inner_ty as ::core::str::FromStr>::Err: ::core::fmt::Display,
-        {
-            type Error = #k::UidError;
-            fn try_from(euid: #p::cedar_policy::EntityUid) -> ::core::result::Result<Self, Self::Error> {
-                <Self as ::core::convert::TryFrom<&#p::cedar_policy::EntityUid>>::try_from(&euid)
+            impl #k::CedarValue for #ident {
+                fn to_expr(&self) -> #p::cedar_policy::RestrictedExpression {
+                    #p::cedar_policy::RestrictedExpression::new_entity_uid(#k::ToUid::uid(self))
+                }
+            }
+
+            impl ::core::convert::From<#ident> for #p::cedar_policy::EntityUid {
+                fn from(id: #ident) -> Self { #k::ToUid::uid(&id) }
+            }
+
+            impl ::core::convert::From<&#ident> for #p::cedar_policy::EntityUid {
+                fn from(id: &#ident) -> Self { #k::ToUid::uid(id) }
+            }
+
+            impl ::core::convert::TryFrom<&#p::cedar_policy::EntityUid> for #ident
+            where
+                for<'__a> #inner_ty: ::core::str::FromStr,
+                for<'__a> <#inner_ty as ::core::str::FromStr>::Err: ::core::fmt::Display,
+            {
+                type Error = #k::UidError;
+                /// Checks the entity type, then parses the id with the inner type's `FromStr`.
+                fn try_from(euid: &#p::cedar_policy::EntityUid) -> ::core::result::Result<Self, Self::Error> {
+                    #p::check_type::<#entity>(euid)?;
+                    let id = euid.id().unescaped();
+                    match <#inner_ty as ::core::str::FromStr>::from_str(id) {
+                        ::core::result::Result::Ok(v) => ::core::result::Result::Ok(#construct),
+                        ::core::result::Result::Err(e) => ::core::result::Result::Err(#k::UidError::InvalidId {
+                            type_name: <#entity as #k::EntityType>::TYPE_NAME,
+                            id: ::std::string::String::from(id),
+                            reason: ::std::string::ToString::to_string(&e),
+                        }),
+                    }
+                }
+            }
+
+            impl ::core::convert::TryFrom<#p::cedar_policy::EntityUid> for #ident
+            where
+                for<'__a> #inner_ty: ::core::str::FromStr,
+                for<'__a> <#inner_ty as ::core::str::FromStr>::Err: ::core::fmt::Display,
+            {
+                type Error = #k::UidError;
+                fn try_from(euid: #p::cedar_policy::EntityUid) -> ::core::result::Result<Self, Self::Error> {
+                    <Self as ::core::convert::TryFrom<&#p::cedar_policy::EntityUid>>::try_from(&euid)
+                }
             }
         }
     })
@@ -173,13 +180,13 @@ pub fn record(input: &DeriveInput) -> syn::Result<TokenStream> {
     let describe = match &name {
         Some(full) => quote! {
             if g.__visit(::core::any::type_name::<Self>()) {
-                let fields = <Self as #k::Record>::__describe_fields(g);
+                let fields = <Self as #k::DescribeRecord>::__describe_fields(g);
                 g.__define_common(::core::any::type_name::<Self>(), #full, #p::ir::Type::Record(fields), #doc);
             }
             #p::ir::Type::Common(::std::string::String::from(#full))
         },
         None => quote! {
-            #p::ir::Type::Record(<Self as #k::Record>::__describe_fields(g))
+            #p::ir::Type::Record(<Self as #k::DescribeRecord>::__describe_fields(g))
         },
     };
     let check = hybrid::maybe_invoke(input, hybrid::Kind::Record, &meta)?;
@@ -188,24 +195,31 @@ pub fn record(input: &DeriveInput) -> syn::Result<TokenStream> {
     Ok(quote! {
         const _: () = { #track };
 
-        impl #impl_generics #k::Record for #self_ty #where_clause {
-            fn __describe(g: &mut #k::SchemaGen) -> #p::ir::Type { #describe }
-            fn __describe_fields(g: &mut #k::SchemaGen) -> #p::ir::Record {
-                let mut attrs = #p::ir::Record::default();
-                #describe_attrs
-                attrs
-            }
-            fn __fields(&self, out: &mut ::std::vec::Vec<(::std::string::String, #p::cedar_policy::RestrictedExpression)>) {
-                #push_values
-            }
+        impl #impl_generics #k::ValueType for #self_ty #where_clause {
+            type Kind = #k::kinds::Record<Self>;
         }
 
-        impl #impl_generics #k::CedarValue for #self_ty #where_clause {
-            type Kind = #k::kinds::Record<Self>;
-            fn to_expr(&self) -> #p::cedar_policy::RestrictedExpression {
-                let mut out = ::std::vec::Vec::new();
-                #k::Record::__fields(self, &mut out);
-                #p::__record_expr(out)
+        #p::if_engine! {
+            impl #impl_generics #k::DescribeRecord for #self_ty #where_clause {
+                fn __describe(g: &mut #k::SchemaGen) -> #p::ir::Type { #describe }
+                fn __describe_fields(g: &mut #k::SchemaGen) -> #p::ir::Record {
+                    let mut attrs = #p::ir::Record::default();
+                    #describe_attrs
+                    attrs
+                }
+            }
+            impl #impl_generics #k::Record for #self_ty #where_clause {
+                fn __fields(&self, out: &mut ::std::vec::Vec<(::std::string::String, #p::cedar_policy::RestrictedExpression)>) {
+                    #push_values
+                }
+            }
+
+            impl #impl_generics #k::CedarValue for #self_ty #where_clause {
+                fn to_expr(&self) -> #p::cedar_policy::RestrictedExpression {
+                    let mut out = ::std::vec::Vec::new();
+                    #k::Record::__fields(self, &mut out);
+                    #p::__record_expr(out)
+                }
             }
         }
 
@@ -244,10 +258,14 @@ pub fn cedar_value(input: &DeriveInput) -> syn::Result<TokenStream> {
                 return Err(syn::Error::new(t.span(), msg));
             }
             Ok(quote_spanned! {t.span()=>
-                impl #impl_generics #k::CedarValue for #ident #ty_generics #where_clause {
-                    type Kind = <#t as #k::CedarValue>::Kind;
-                    fn to_expr(&self) -> #p::cedar_policy::RestrictedExpression {
-                        #k::CedarValue::to_expr(&#access)
+                impl #impl_generics #k::ValueType for #ident #ty_generics #where_clause {
+                    type Kind = <#t as #k::ValueType>::Kind;
+                }
+                #p::if_engine! {
+                    impl #impl_generics #k::CedarValue for #ident #ty_generics #where_clause {
+                        fn to_expr(&self) -> #p::cedar_policy::RestrictedExpression {
+                            #k::CedarValue::to_expr(&#access)
+                        }
                     }
                 }
             })
@@ -279,11 +297,15 @@ pub fn cedar_value(input: &DeriveInput) -> syn::Result<TokenStream> {
             }
             errors.finish()?;
             Ok(quote! {
-                impl #impl_generics #k::CedarValue for #ident #ty_generics #where_clause {
+                impl #impl_generics #k::ValueType for #ident #ty_generics #where_clause {
                     type Kind = #k::kinds::Str;
-                    fn to_expr(&self) -> #p::cedar_policy::RestrictedExpression {
-                        let s: &str = match self { #(#arms,)* };
-                        #p::cedar_policy::RestrictedExpression::new_string(::std::string::String::from(s))
+                }
+                #p::if_engine! {
+                    impl #impl_generics #k::CedarValue for #ident #ty_generics #where_clause {
+                        fn to_expr(&self) -> #p::cedar_policy::RestrictedExpression {
+                            let s: &str = match self { #(#arms,)* };
+                            #p::cedar_policy::RestrictedExpression::new_string(::std::string::String::from(s))
+                        }
                     }
                 }
             })

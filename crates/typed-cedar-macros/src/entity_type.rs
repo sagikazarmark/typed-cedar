@@ -134,14 +134,20 @@ pub fn expand(input: TokenStream) -> syn::Result<TokenStream> {
 
             impl #k::EntityType for #ident {
                 const TYPE_NAME: &'static str = #full;
-                fn type_name() -> &'static #p::cedar_policy::EntityTypeName { #lazy }
-                fn __describe(g: &mut #k::SchemaGen) {
-                    let member_of = ::std::vec![#(#regs),*];
-                    g.__define_entity(::core::any::type_name::<Self>(), #full, #p::ir::EntityType {
-                        member_of,
-                        kind: #kind,
-                        doc: #doc,
-                    });
+            }
+            #p::if_engine! {
+                impl #k::CedarEntityType for #ident {
+                    fn type_name() -> &'static #p::cedar_policy::EntityTypeName { #lazy }
+                }
+                impl #k::DescribeEntity for #ident {
+                    fn __describe(g: &mut #k::SchemaGen) {
+                        let member_of = ::std::vec![#(#regs),*];
+                        g.__define_entity(::core::any::type_name::<Self>(), #full, #p::ir::EntityType {
+                            member_of,
+                            kind: #kind,
+                            doc: #doc,
+                        });
+                    }
                 }
             }
             impl #p::StandardEntity for #ident {}

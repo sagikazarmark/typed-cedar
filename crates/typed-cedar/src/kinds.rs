@@ -1,21 +1,10 @@
 //! Cedar types at the type level.
 //!
-//! Every [`CedarValue`](crate::CedarValue) names its Cedar type with one of these markers. They
+//! Every [`ValueType`](crate::ValueType) names its Cedar type with one of these markers. They
 //! drive schema generation, and compile-time schema checks compare them: a field whose kind is
 //! [`Str`] where the schema says `Long` is a type error naming both.
 
 use std::marker::PhantomData;
-
-use typed_cedar_ir as ir;
-
-use crate::{EntityType, SchemaGen};
-
-/// A Cedar type, at the type level.
-pub trait Kind: 'static {
-    /// The Cedar type, registering whatever it references.
-    #[doc(hidden)]
-    fn __describe(generator: &mut SchemaGen) -> ir::Type;
-}
 
 /// `String`.
 pub struct Str;
@@ -38,52 +27,70 @@ pub struct Datetime;
 /// `duration`.
 pub struct Duration;
 
-impl Kind for Str {
-    fn __describe(_: &mut SchemaGen) -> ir::Type {
-        ir::Type::String
-    }
-}
+#[cfg(feature = "engine")]
+pub use description::Kind;
 
-impl Kind for Long {
-    fn __describe(_: &mut SchemaGen) -> ir::Type {
-        ir::Type::Long
-    }
-}
+#[cfg(feature = "engine")]
+mod description {
+    use super::*;
+    use typed_cedar_ir as ir;
 
-impl Kind for Bool {
-    fn __describe(_: &mut SchemaGen) -> ir::Type {
-        ir::Type::Bool
-    }
-}
+    use crate::{DescribeEntity, SchemaGen};
 
-impl<K: Kind> Kind for Set<K> {
-    fn __describe(g: &mut SchemaGen) -> ir::Type {
-        ir::Type::Set(Box::new(K::__describe(g)))
+    /// A Cedar type, at the type level.
+    pub trait Kind: 'static {
+        /// The Cedar type, registering whatever it references.
+        #[doc(hidden)]
+        fn __describe(generator: &mut SchemaGen) -> ir::Type;
     }
-}
 
-impl<E: EntityType> Kind for Entity<E> {
-    fn __describe(g: &mut SchemaGen) -> ir::Type {
-        ir::Type::Entity(g.entity::<E>())
-    }
-}
-
-impl<R: crate::Record + ?Sized + 'static> Kind for Record<R> {
-    fn __describe(g: &mut SchemaGen) -> ir::Type {
-        R::__describe(g)
-    }
-}
-
-macro_rules! extension {
-    ($($ty:ident = $name:literal),*) => {$(
-        impl Kind for $ty {
-            fn __describe(_: &mut SchemaGen) -> ir::Type { ir::Type::Extension($name.into()) }
+    impl Kind for Str {
+        fn __describe(_: &mut SchemaGen) -> ir::Type {
+            ir::Type::String
         }
-    )*};
+    }
+
+    impl Kind for Long {
+        fn __describe(_: &mut SchemaGen) -> ir::Type {
+            ir::Type::Long
+        }
+    }
+
+    impl Kind for Bool {
+        fn __describe(_: &mut SchemaGen) -> ir::Type {
+            ir::Type::Bool
+        }
+    }
+
+    impl<K: Kind> Kind for Set<K> {
+        fn __describe(g: &mut SchemaGen) -> ir::Type {
+            ir::Type::Set(Box::new(K::__describe(g)))
+        }
+    }
+
+    impl<E: DescribeEntity> Kind for Entity<E> {
+        fn __describe(g: &mut SchemaGen) -> ir::Type {
+            ir::Type::Entity(g.entity::<E>())
+        }
+    }
+
+    impl<R: crate::DescribeRecord + ?Sized + 'static> Kind for Record<R> {
+        fn __describe(g: &mut SchemaGen) -> ir::Type {
+            R::__describe(g)
+        }
+    }
+
+    macro_rules! extension {
+        ($($ty:ident = $name:literal),*) => {$(
+            impl Kind for $ty {
+                fn __describe(_: &mut SchemaGen) -> ir::Type { ir::Type::Extension($name.into()) }
+            }
+        )*};
+    }
+    extension!(
+        IpAddr = "ipaddr",
+        Decimal = "decimal",
+        Datetime = "datetime",
+        Duration = "duration"
+    );
 }
-extension!(
-    IpAddr = "ipaddr",
-    Decimal = "decimal",
-    Datetime = "datetime",
-    Duration = "duration"
-);

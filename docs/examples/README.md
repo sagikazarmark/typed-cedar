@@ -27,3 +27,4 @@ Both directions use the same derives and runtime. Generated code is ordinary `#[
 8. [Hybrid](08-hybrid.md): your own structs checked against the schema at compile time
 9. [Testing](09-testing.md): schema snapshots, conformance, fixtures, policy scenarios
 10. [Diagnostics](10-diagnostics.md): the compile errors users will see
+11. [Lightweight clients](11-clients.md): share types with a client without linking Cedar

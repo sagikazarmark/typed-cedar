@@ -122,8 +122,11 @@ Implementing `CedarValue` by hand, for your own types:
 ```rust
 pub struct Semver(semver::Version);
 
-impl typed_cedar::CedarValue for Semver {
+impl typed_cedar::ValueType for Semver {
     type Kind = typed_cedar::kinds::Str;        // the Cedar type: String
+}
+
+impl typed_cedar::CedarValue for Semver {
     fn to_expr(&self) -> cedar_policy::RestrictedExpression {
         cedar_policy::RestrictedExpression::new_string(self.0.to_string())
     }
