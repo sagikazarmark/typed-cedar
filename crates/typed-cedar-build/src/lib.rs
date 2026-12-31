@@ -29,6 +29,8 @@
 //! [`Config::entity_structs`]), enums for enumerated entity types, records for common types,
 //! action structs and an `Actions` set per namespace, and `schema()`, the parsed schema.
 
+#![warn(missing_docs)]
+
 use std::{
     fmt,
     path::{Path, PathBuf},
@@ -92,6 +94,7 @@ pub struct Config {
 }
 
 impl Config {
+    /// Starts with no schemas and the default code generation settings.
     pub fn new() -> Self {
         Self::default()
     }
