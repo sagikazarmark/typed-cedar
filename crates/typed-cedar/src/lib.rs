@@ -111,36 +111,10 @@ pub use {
     value::CedarValue,
 };
 
-/// Derives a requestable action; the struct's fields are the request context.
-pub use typed_cedar_macros::Action;
-/// Derives an action group (a parent-only action).
-pub use typed_cedar_macros::ActionGroup;
-/// Derives an enum over action types, for dynamic dispatch.
-pub use typed_cedar_macros::ActionSet;
-/// Derives a value: a transparent newtype, or a unit enum as a string (`#[cedar(as_string)]`).
-pub use typed_cedar_macros::CedarValue;
-/// Derives an entity: a definition (the struct or enum is the entity type) or, with
-/// `#[cedar(entity = X)]`, a view producing entities of type `X`.
-pub use typed_cedar_macros::Entity;
-/// Derives a typed id newtype for an entity type: `#[cedar(entity = User)] struct UserId(Uuid)`.
-pub use typed_cedar_macros::EntityId;
-/// Derives a record type (an attribute value, an action context, a common type).
-pub use typed_cedar_macros::Record;
-/// Declares an attribute-less entity type without a struct.
-///
-/// ```ignore
-/// typed_cedar::entity_type!(pub UserGroup);                    // crate default namespace
-/// typed_cedar::entity_type!(pub Tenant = "Platform::Tenant");  // explicit name
-/// typed_cedar::entity_type!(pub Org in [Tenant]);              // with parent types
-/// ```
-pub use typed_cedar_macros::entity_type;
-/// Includes the Rust code generated from a schema by `typed-cedar-build`.
-///
-/// ```ignore
-/// #[typed_cedar::schema("photoapp")]
-/// pub mod schema {}
-/// ```
-pub use typed_cedar_macros::schema;
+#[doc(inline)]
+pub use typed_cedar_macros::{
+    Action, ActionGroup, ActionSet, CedarValue, Entity, EntityId, Record, entity_type, schema,
+};
 
 // Generated code expands in another crate. Select the definition here, where
 // `engine` is our feature, independently of the host and the caller's features.

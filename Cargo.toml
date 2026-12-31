@@ -1,6 +1,6 @@
 [workspace]
-members = ["crates/*", "tests/*"]
 resolver = "3"
+members = ["crates/*", "tests/*"]
 
 [workspace.package]
 version = "0.2.0"
@@ -10,35 +10,48 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/sagikazarmark/typed-cedar"
 
 [workspace.dependencies]
+identity = { path = "tests/identity" }
+schemafirst = { path = "tests/schemafirst" }
 typed-cedar = { path = "crates/typed-cedar", version = "0.2.0", default-features = false }
-typed-cedar-macros = { path = "crates/typed-cedar-macros", version = "0.2.0" }
-typed-cedar-ir = { path = "crates/typed-cedar-ir", version = "0.2.0" }
 typed-cedar-build = { path = "crates/typed-cedar-build", version = "0.2.0" }
+typed-cedar-ir = { path = "crates/typed-cedar-ir", version = "0.2.0" }
+typed-cedar-macros = { path = "crates/typed-cedar-macros", version = "0.2.0" }
 
 cedar-policy = { version = "4.15", default-features = false }
+ipnet = { version = "2", default-features = false }
+jiff = { version = "1.1", default-features = false }
+prettyplease = "0.3"
 proc-macro2 = "1"
 quote = "1"
-syn = { version = "3", features = ["full", "extra-traits", "visit-mut"] }
+rust_decimal = { version = "1", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-toml = { version = "1.2", default-features = false, features = ["parse", "serde"] }
-prettyplease = "0.3"
-trybuild = "1"
-
-jiff = { version = "1.1", default-features = false }
+syn = { version = "3", features = ["full", "extra-traits", "visit-mut"] }
 time = { version = "0.3", default-features = false }
-rust_decimal = { version = "1", default-features = false }
-ipnet = { version = "2", default-features = false }
-uuid = { version = "1", default-features = false }
+toml = { version = "1.2", default-features = false, features = ["parse", "serde"] }
 tracing = { version = "0.1", default-features = false }
+trybuild = "1"
+uuid = { version = "1", default-features = false }
 
+# Roll out missing_docs per library. The all-targets check still reports 51
+# gaps in typed-cedar and 67 in typed-cedar-ir, starting with public fields.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# The workspace pedantic check reports 253 warnings. Review must_use
+# candidates and document error cases before enabling it in CI.
 [workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
 # Modules live in `foo.rs`, not `foo/mod.rs`.
 mod_module_files = "warn"
 
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+
 [workspace.metadata.release]
+release = false
 shared-version = true
-dependent-version = "upgrade"
+consolidate-commits = true
 allow-branch = ["main"]
 pre-release-commit-message = "chore: release v{{version}}"
 tag-message = "Release {{version}}"

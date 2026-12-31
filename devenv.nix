@@ -4,6 +4,7 @@
   packages = with pkgs; [
     just
     jq
+    actionlint
 
     cargo-audit
     cargo-deny
