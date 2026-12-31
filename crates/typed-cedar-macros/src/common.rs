@@ -414,6 +414,25 @@ pub fn self_ty(ident: &Ident, generics: &syn::Generics) -> TokenStream {
     quote!(#ident #ty_generics)
 }
 
+/// Type-check assertions in the derived type's scope, so `Self` in field types
+/// and where clauses still refers to that type. The local trait adds no API.
+pub fn type_checks(input: &syn::DeriveInput, checks: TokenStream) -> TokenStream {
+    if checks.is_empty() {
+        return TokenStream::new();
+    }
+    let ident = &input.ident;
+    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
+    quote! {
+        const _: () = {
+            #[allow(dead_code)]
+            trait __TypedCedarChecks { fn check(); }
+            impl #impl_generics __TypedCedarChecks for #ident #ty_generics #where_clause {
+                fn check() { #checks }
+            }
+        };
+    }
+}
+
 /// Rejects generics on types that implement 'static-only traits.
 pub fn reject_generics(generics: &syn::Generics, what: &str) -> syn::Result<()> {
     if generics.params.is_empty() {

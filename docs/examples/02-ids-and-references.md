@@ -21,11 +21,18 @@ let err = Uid::<Photo>::try_from(&euid).unwrap_err();           // expected Phot
 let u: Uid<User> = r#"PhotoApp::User::"alice""#.parse()?;
 ```
 
-`Uid<E>` is `Clone + Eq + Ord + Hash + Send + Sync` whatever `E` is. With serde it (de)serializes as the bare id string.
+`Uid<E>` is `Clone + Eq + Ord + Hash + Send + Sync` whatever `E` is. It serializes as
+the bare id string. For standard entity types it also deserializes from that string.
 Construction and bare IDs work [without the engine](11-clients.md). Cedar conversions, `Display`
 and parsing Cedar syntax require `engine`.
 
-`Uid::new` exists only for standard entity types. Enum entities (01) are referenced by their values: `Visibility::Public`, not `Uid::<Visibility>::new("public")`.
+`Uid::new` exists only for standard entity types. For enum entities (01), use a variant
+directly or convert it to a typed id, for example in a generated context field:
+
+```rust
+let visibility: Uid<Visibility> = Visibility::Public.into();
+assert_eq!(visibility.id(), "public");
+```
 
 ## Your own id newtypes
 

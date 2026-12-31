@@ -86,8 +86,17 @@ pub trait DescribeActionGroup: ActionGroup {
 
 /// Types usable in `member_of = [...]` of an action or group: groups and actions.
 #[doc(hidden)]
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` is not an action or action group",
+    label = "invalid action parent",
+    note = "`member_of` accepts types derived with `Action` or `ActionGroup`"
+)]
+pub trait ActionParent {}
+
+/// Registers an action or group as a parent in a generated schema.
+#[doc(hidden)]
 #[cfg(feature = "engine")]
-pub trait ActionParent {
+pub trait DescribeActionParent: ActionParent {
     fn __register(generator: &mut SchemaGen) -> ir::ActionRef;
 }
 
@@ -176,7 +185,7 @@ pub fn __action_uid(namespace: &str, id: &str) -> EntityUid {
 pub enum ActionIdError {
     /// No action of the set has this id.
     Unknown(String),
-    /// The action has a context; use `from_id_and_context`.
+    /// The action cannot be constructed from its ID alone.
     NeedsContext(String),
     /// The context doesn't deserialize into the action.
     InvalidContext { id: String, reason: String },
@@ -187,7 +196,7 @@ impl std::fmt::Display for ActionIdError {
         match self {
             ActionIdError::Unknown(id) => write!(f, "unknown action {id:?}"),
             ActionIdError::NeedsContext(id) => {
-                write!(f, "action {id:?} has a context; use from_id_and_context")
+                write!(f, "action {id:?} requires a context")
             }
             ActionIdError::InvalidContext { id, reason } => {
                 write!(f, "invalid context for action {id:?}: {reason}")

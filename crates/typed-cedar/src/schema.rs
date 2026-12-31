@@ -11,7 +11,7 @@ use typed_cedar_ir as ir;
 
 use crate::{
     DescribeAction, DescribeActionGroup, DescribeActionSet, DescribeEntity, DescribeRecord,
-    DescribeView, kinds::Kind,
+    DescribeView, EntityType, kinds::Kind,
 };
 
 /// Collects schema declarations by walking from roots. Derives call into it; you normally use
@@ -22,7 +22,7 @@ pub struct SchemaGen {
     visited: HashSet<&'static str>,
     /// Which Rust type declared each Cedar declaration (`"entity PhotoApp::User"` -> type).
     origins: HashMap<String, &'static str>,
-    externals: BTreeSet<String>,
+    externals: BTreeSet<&'static str>,
     errors: Vec<String>,
     views: Vec<View>,
 }
@@ -44,20 +44,10 @@ impl SchemaGen {
 
     /// Registers entity type `E` (once) and returns its name.
     pub fn entity<E: DescribeEntity>(&mut self) -> String {
-        if self.visited.insert(type_name::<E>()) {
-            if self.externals.contains(E::TYPE_NAME) {
-                self.__define_entity(
-                    type_name::<E>(),
-                    E::TYPE_NAME,
-                    ir::EntityType {
-                        member_of: Vec::new(),
-                        kind: ir::EntityKind::External,
-                        doc: None,
-                    },
-                );
-            } else {
-                E::__describe(self);
-            }
+        if self.externals.contains(E::TYPE_NAME) {
+            self.__declare_external::<E>();
+        } else if self.visited.insert(type_name::<E>()) {
+            E::__describe(self);
         }
         E::TYPE_NAME.to_owned()
     }
@@ -123,9 +113,19 @@ impl SchemaGen {
     }
 
     #[doc(hidden)]
-    pub fn __declare_external<E: DescribeEntity>(&mut self) {
-        self.externals.insert(E::TYPE_NAME.to_owned());
-        self.entity::<E>();
+    pub fn __declare_external<E: EntityType>(&mut self) {
+        self.externals.insert(E::TYPE_NAME);
+        if self.visited.insert(type_name::<E>()) {
+            self.__define_entity(
+                type_name::<E>(),
+                E::TYPE_NAME,
+                ir::EntityType {
+                    member_of: Vec::new(),
+                    kind: ir::EntityKind::External,
+                    doc: None,
+                },
+            );
+        }
     }
 
     fn claim(&mut self, key: String, rust: &'static str) -> bool {
@@ -312,7 +312,7 @@ impl SchemaBuilder {
 
     /// Declares an entity type `external` (Cedar RFC 116): another fragment owns its definition.
     /// It is emitted as `external entity Name;` and its attributes aren't followed.
-    pub fn external<E: DescribeEntity>(mut self) -> Self {
+    pub fn external<E: EntityType>(mut self) -> Self {
         self.roots
             .push(Root::External(|g| g.__declare_external::<E>()));
         self

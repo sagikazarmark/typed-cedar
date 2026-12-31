@@ -202,15 +202,10 @@ impl Cx<'_> {
             _ => {}
         }
         let errors = self.errors.finish().err().map(|e| e.to_compile_error());
-        let asserts = self.asserts;
-        let generics = &input.generics;
-        let (impl_generics, _, where_clause) = generics.split_for_impl();
+        let asserts = common::type_checks(input, self.asserts);
         Ok(quote! {
             #errors
-            const _: () = {
-                #[allow(dead_code, clippy::all)]
-                fn __typed_cedar_schema_checks #impl_generics () #where_clause { #asserts }
-            };
+            #asserts
         })
     }
 

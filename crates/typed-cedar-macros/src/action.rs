@@ -34,12 +34,18 @@ fn uid_fn(ns: &str, id: &str) -> TokenStream {
     }
 }
 
-fn member_of_code(member_of: &[syn::Path]) -> TokenStream {
+fn member_of_code(input: &DeriveInput, member_of: &[syn::Path]) -> (TokenStream, TokenStream) {
     let p = private();
-    let regs = member_of.iter().map(|m| {
-        quote_spanned! {m.span()=> <#m as #p::ActionParent>::__register(g) }
+    let checks = member_of.iter().map(|m| {
+        quote_spanned! {m.span()=> #p::assert_action_parent::<#m>(); }
     });
-    quote!(::std::vec![#(#regs),*])
+    let regs = member_of.iter().map(|m| {
+        quote_spanned! {m.span()=> <#m as #p::DescribeActionParent>::__register(g) }
+    });
+    (
+        common::type_checks(input, checks.collect()),
+        quote!(::std::vec![#(#regs),*]),
+    )
 }
 
 pub fn action(input: &DeriveInput) -> syn::Result<TokenStream> {
@@ -119,7 +125,7 @@ pub fn action(input: &DeriveInput) -> syn::Result<TokenStream> {
     let (impl_generics, _, where_clause) = generics.split_for_impl();
     let self_ty = common::self_ty(ident, generics);
     let uid = uid_fn(&ns, &id);
-    let member_of = member_of_code(&member_of);
+    let (parent_checks, member_of) = member_of_code(input, &member_of);
     let doc = common::opt_string(&doc(&input.attrs));
     let principal_names = principals
         .iter()
@@ -155,6 +161,8 @@ pub fn action(input: &DeriveInput) -> syn::Result<TokenStream> {
             #unit_fn
         }
 
+        impl #impl_generics #p::ActionParent for #self_ty #where_clause {}
+        #parent_checks
         #(#role_impls)*
         #check
 
@@ -188,7 +196,7 @@ pub fn action(input: &DeriveInput) -> syn::Result<TokenStream> {
                 }
             }
 
-            impl #impl_generics #p::ActionParent for #self_ty #where_clause {
+            impl #impl_generics #p::DescribeActionParent for #self_ty #where_clause {
                 fn __register(g: &mut #k::SchemaGen) -> #p::ir::ActionRef {
                     g.action::<Self>();
                     #p::ir::ActionRef::new(#ns, #id)
@@ -216,7 +224,7 @@ pub fn action_group(input: &DeriveInput) -> syn::Result<TokenStream> {
     )?;
     common::reject_generics(&input.generics, "an action group")?;
     let (ns, id, _) = common::action_name(&attrs, ident, &meta)?;
-    let member_of = member_of_code(&attrs.list("member_of")?);
+    let (parent_checks, member_of) = member_of_code(input, &attrs.list("member_of")?);
     let uid = uid_fn(&ns, &id);
     let doc = common::opt_string(&doc(&input.attrs));
     let track = meta.track();
@@ -227,6 +235,8 @@ pub fn action_group(input: &DeriveInput) -> syn::Result<TokenStream> {
             const NAMESPACE: &'static str = #ns;
             const ID: &'static str = #id;
         }
+        impl #p::ActionParent for #ident {}
+        #parent_checks
 
         #p::if_engine! {
             impl #k::CedarActionGroup for #ident {
@@ -244,7 +254,7 @@ pub fn action_group(input: &DeriveInput) -> syn::Result<TokenStream> {
                 }
             }
 
-            impl #p::ActionParent for #ident {
+            impl #p::DescribeActionParent for #ident {
                 fn __register(g: &mut #k::SchemaGen) -> #p::ir::ActionRef {
                     g.action_group::<Self>();
                     #p::ir::ActionRef::new(#ns, #id)

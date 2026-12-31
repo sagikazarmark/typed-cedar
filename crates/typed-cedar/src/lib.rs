@@ -91,7 +91,7 @@ mod value;
 pub mod with;
 
 pub use action::{Action, ActionGroup, ActionIdError, PrincipalOf, ResourceOf};
-pub use entity::{EntityRef, EntityType, ParentOf, StandardEntity, Uid, UidError};
+pub use entity::{EntityRef, EntityType, EnumEntity, ParentOf, StandardEntity, Uid, UidError};
 pub use value::ValueType;
 
 #[cfg(feature = "engine")]
@@ -162,6 +162,7 @@ macro_rules! __if_engine {
 pub mod __private {
     pub use crate::{
         __if_engine as if_engine,
+        action::ActionParent,
         entity::{ParentFieldType, StandardEntity},
         hybrid,
     };
@@ -172,7 +173,7 @@ pub mod __private {
 
     #[cfg(feature = "engine")]
     pub use crate::{
-        action::{__action_uid, ActionParent},
+        action::{__action_uid, DescribeActionParent},
         entity::{__collect_parents, __new_entity, ParentValues, check_type, id_value},
         record::{__context, __record_expr},
         schema::View,
@@ -236,6 +237,9 @@ pub mod __private {
 
     /// Checks at compile time that a parent field's type is a parent of `E`.
     pub const fn assert_parent<E: crate::EntityType, P: crate::ParentOf<E>>() {}
+
+    /// Checks `member_of` even when schema registration isn't compiled.
+    pub fn assert_action_parent<P: ActionParent>() {}
 
     use crate::value::AttrType;
 

@@ -121,13 +121,18 @@ pub enum PhotoAction {
 }
 ```
 
-This generates:
+In both builds, the derive generates:
 - `From<ViewPhoto> for PhotoAction` and the like;
+- `PhotoAction::CEDAR_IDS` (every action id) and `action.cedar_id()`;
+- `PhotoAction::from_id(..)` and `FromStr` for unit actions. For an action with context,
+  these return `ActionIdError::NeedsContext`. Construct the action with its fields and
+  convert it with `.into()` instead.
+
+With `engine`, it also generates:
 - the `ActionSet` trait: `uid(&self)` and `to_context(&self)`;
 - the `DescribeActionSet` trait: `schema()` and `action_entities()` (action entities, including the group hierarchy);
 - `PhotoAction::schema()` as an inherent function too: a `SchemaBuilder` with every variant as a root (see 06);
-- `PhotoAction::CEDAR_IDS` (every action id) and `action.cedar_id()`;
-- `PhotoAction::from_id(..)`, `FromStr` and `TryFrom<&EntityUid>` for actions without context (unit structs);
+- `TryFrom<&EntityUid>` for unit actions;
 - `PhotoAction::from_id_and_context(..)`, which needs every action type to implement `serde::Deserialize` (with field names matching the Cedar names).
 
 Dynamic checks, e.g. HTTP middleware mapping routes to actions:

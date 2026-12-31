@@ -3,7 +3,17 @@
 
 use identity::User;
 use schemafirst::authz::schema::photo_app;
+use schemafirst::authz::schema::photo_app::ReadOnly;
 use typed_cedar::{Action, Entity, EntityType, ResourceOf, Uid};
+
+#[derive(Entity)]
+#[cedar(member_of = [Folder])]
+pub struct Folder {
+    #[cedar(id)]
+    pub id: String,
+    #[cedar(parent)]
+    pub parent: Option<Box<Self>>,
+}
 
 #[derive(Entity)]
 #[cedar(name = "Docs::Document")]
@@ -13,8 +23,24 @@ pub struct Document {
     pub owner: Uid<User>,
 }
 
+/// An action parent must be an action or a group, even in a client build.
+///
+/// ```compile_fail,E0277
+/// #[derive(typed_cedar::ActionGroup)]
+/// #[cedar(member_of = [identity::User])]
+/// struct InvalidGroup;
+/// ```
+#[derive(typed_cedar::ActionGroup)]
+#[cedar(member_of = [ReadOnly])]
+pub struct DocumentViews;
+
+/// ```compile_fail,E0425
+/// #[derive(typed_cedar::Action)]
+/// #[cedar(principal = identity::User, resource = client::Document, member_of = [Typo])]
+/// struct InvalidAction;
+/// ```
 #[derive(Action)]
-#[cedar(namespace = "Docs", id = "delete", principal = User, resource = Document)]
+#[cedar(namespace = "Docs", id = "delete", principal = User, resource = Document, member_of = [DocumentViews])]
 pub struct DeleteDocument {
     pub authenticated: bool,
 }
@@ -104,5 +130,30 @@ mod tests {
             schemafirst::ids::UserId("alice".into()).into();
         assert_eq!(id.id(), "alice");
         assert!("other".parse::<photo_app::Visibility>().is_err());
+    }
+
+    #[test]
+    fn generated_enum_references() {
+        use photo_app::{SelectVisibility, Visibility};
+        let action = SelectVisibility {
+            previous: Visibility::FriendsOnly.into(),
+        };
+        assert_eq!(action.previous.id(), "friends-only");
+        let target = Uid::from(Visibility::Public);
+        assert_eq!(
+            check_target::<SelectVisibility, _>(&target),
+            (
+                "PhotoApp",
+                "selectVisibility",
+                "PhotoApp::Visibility",
+                "public"
+            )
+        );
+    }
+
+    #[test]
+    fn parsing_an_action_needing_context() {
+        let err = photo_app::Actions::from_id("viewPhoto").unwrap_err();
+        assert_eq!(err.to_string(), r#"action "viewPhoto" requires a context"#);
     }
 }

@@ -61,7 +61,7 @@ fn generated_module() {
     );
     assert_eq!(
         schema::photo_app::Actions::CEDAR_IDS,
-        ["deletePhoto", "editPhoto", "viewPhoto"]
+        ["deletePhoto", "editPhoto", "selectVisibility", "viewPhoto"]
     );
     assert!(matches!(
         schema::photo_app::Actions::from_id("deletePhoto"),

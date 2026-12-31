@@ -83,12 +83,22 @@ See `tests/client` for an example using both `tests/identity` and `tests/schemaf
 
 Both builds check `PrincipalOf`, `ResourceOf`, `ParentOf`, typed parent fields, enum ID
 restrictions, derive syntax and [hybrid schema checks](08-hybrid.md), including value kinds.
+An action or group's `member_of` list must name actions or action groups in either build.
 Standard IDs support construction, comparison, ordering, hashing and bare-string serde.
-`#[derive(EntityId)]` newtypes convert to `Uid<E>` in either build.
+`#[derive(EntityId)]` newtypes and enum entity variants convert to `Uid<E>` in either build.
+For example, `let id: Uid<Visibility> = Visibility::Public.into();`.
+An [action set](04-actions.md#actionset-all-actions-as-one-enum-the-dynamic-path) can list
+IDs and parse unit actions without the engine.
 
 The engine adds Cedar syntax parsing and display, schema generation, requests, loaders,
 validation and authorization. It also checks conversion-specific requirements, such as
 whether fields implement `CedarValue` and computed parents convert to `ParentUid`.
+
+When mixing handwritten types and derives, remember that enabling `engine` also generates
+schema implementations. For example, a handwritten `File` implementing just `EntityType`
+can be the resource of a derived action in a lightweight build. Once the server enables
+`engine`, the action's schema implementation needs `File: DescribeEntity` too. For a
+marker type, `typed_cedar::entity_type!(pub File = "Docs::File");` supplies both.
 Build the shared types with the server in CI to check those requirements.
 
 ## Migration from 0.1.0

@@ -269,13 +269,7 @@ fn derive_struct(
         }
     };
 
-    let parent_check = (!checks.is_empty()).then(|| {
-        quote! {
-            const _: () = {
-                fn check_parents #impl_generics () #where_clause { #checks }
-            };
-        }
-    });
+    let parent_check = common::type_checks(input, checks);
     let common_impls = quote! {
         impl #impl_generics #k::EntityRef for #self_ty #where_clause {
             type Entity = #entity_ty;
@@ -464,6 +458,10 @@ fn derive_enum(
             pub fn cedar_id(&self) -> &'static str {
                 match self { #(Self::#idents => #ids,)* }
             }
+        }
+
+        impl #k::EnumEntity for #ident {
+            fn cedar_id(&self) -> &'static str { Self::cedar_id(self) }
         }
 
         #p::if_engine! {

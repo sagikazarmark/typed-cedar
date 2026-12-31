@@ -46,6 +46,12 @@ pub trait DescribeEntity: EntityType {
 /// Every entity type except enumerated ones; implemented by the derives.
 pub trait StandardEntity: EntityType {}
 
+/// An enumerated entity whose variants supply the only valid IDs.
+pub trait EnumEntity: EntityType {
+    /// The Cedar ID assigned to this variant.
+    fn cedar_id(&self) -> &'static str;
+}
+
 /// The entity type named by an ID, entity or view. Used to check parent fields.
 pub trait EntityRef {
     type Entity: EntityType;
@@ -115,8 +121,9 @@ impl<T: ToEntity + ?Sized> ToEntity for &T {
 /// A typed entity id: `Uid<User>` names one `PhotoApp::User`.
 ///
 /// `Clone + Eq + Ord + Hash + Send + Sync` whatever `E` is. With `engine`, `Display` prints Cedar syntax
-/// (`PhotoApp::User::"alice"`); [`Uid::id`] is the bare id. With serde, it (de)serializes as the
-/// bare id string.
+/// (`PhotoApp::User::"alice"`); [`Uid::id`] is the bare id. Serde serializes the bare id
+/// and deserializes it for [`StandardEntity`] types. For an [`EnumEntity`], convert
+/// a variant with `Uid::from(variant)`.
 pub struct Uid<E> {
     id: Arc<str>,
     _marker: PhantomData<fn() -> E>,
@@ -126,6 +133,15 @@ impl<E: StandardEntity> Uid<E> {
     /// A uid with the given id. Not available for enumerated entity types: use the enum.
     pub fn new(id: impl Into<String>) -> Self {
         Self::new_unchecked(id.into())
+    }
+}
+
+impl<E: EnumEntity> From<E> for Uid<E> {
+    fn from(value: E) -> Self {
+        Self {
+            id: Arc::from(value.cedar_id()),
+            _marker: PhantomData,
+        }
     }
 }
 

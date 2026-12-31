@@ -416,6 +416,20 @@ fn with_modules() {
 }
 
 #[test]
+fn external_only_needs_an_entity_name() {
+    struct RemoteUser;
+    impl EntityType for RemoteUser {
+        const TYPE_NAME: &'static str = "Identity::RemoteUser";
+    }
+
+    let text = typed_cedar::SchemaBuilder::new()
+        .external::<RemoteUser>()
+        .to_cedarschema()
+        .unwrap();
+    assert!(text.contains("external entity RemoteUser;"), "{text}");
+}
+
+#[test]
 fn external_types_and_fragments() {
     // PhotoApp's fragment declares Identity::User as external; the identity crate owns it.
     let photos = schema().external::<identity::User>();
