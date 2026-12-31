@@ -33,11 +33,6 @@ impl Action for ReadFile {
 }
 impl ResourceOf<ReadFile> for File {}
 
-// File deliberately has neither a schema description nor a Cedar conversion.
-#[derive(Action)]
-#[cedar(metadata_only, principal = User, resource = File)]
-pub struct Preview;
-
 /// The server supplies the principal and context.
 ///
 /// ```compile_fail,E0277
@@ -94,7 +89,6 @@ mod tests {
         );
         let file = Uid::<File>::new("7");
         assert_eq!(check_target::<ReadFile, _>(&file).2, "Docs::File");
-        assert_eq!(check_target::<Preview, _>(&file).2, "Docs::File");
     }
 
     #[test]

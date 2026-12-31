@@ -91,10 +91,6 @@ validation and authorization. It also checks conversion-specific requirements, s
 whether fields implement `CedarValue` and computed parents convert to `ParentUid`.
 Build the shared types with the server in CI to check those requirements.
 
-For a client-only action that deliberately has no runtime representation, add
-`#[cedar(metadata_only)]` to `#[derive(Action)]`. It retains the ID and role checks even
-when another dependency enables `engine`, but cannot be used in a request or as a schema root.
-
 ## Migration from 0.1.0
 
 - Default builds still enable Cedar with `ipaddr`, `decimal` and `datetime`. If you used

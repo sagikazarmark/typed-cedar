@@ -20,7 +20,6 @@ const ACTION_KEYS: &[&str] = &[
     "member_of",
     "rename_all",
     "schema",
-    "metadata_only",
     "__generated",
 ];
 
@@ -147,7 +146,7 @@ pub fn action(input: &DeriveInput) -> syn::Result<TokenStream> {
     let check = hybrid::maybe_invoke(input, hybrid::Kind::Action, &meta)?;
     let track = meta.track();
 
-    let metadata = quote! {
+    Ok(quote! {
         const _: () = { #track };
 
         impl #impl_generics #k::Action for #self_ty #where_clause {
@@ -158,15 +157,7 @@ pub fn action(input: &DeriveInput) -> syn::Result<TokenStream> {
 
         #(#role_impls)*
         #check
-    };
-    // A client-only action can reference types without runtime conversions,
-    // even if some other dependency enables the engine.
-    if attrs.flag("metadata_only")? {
-        return Ok(metadata);
-    }
 
-    Ok(quote! {
-        #metadata
         #p::if_engine! {
             impl #impl_generics #k::CedarAction for #self_ty #where_clause {
                 #uid

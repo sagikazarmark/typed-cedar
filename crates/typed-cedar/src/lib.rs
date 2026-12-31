@@ -112,7 +112,6 @@ pub use {
 };
 
 /// Derives a requestable action; the struct's fields are the request context.
-/// `#[cedar(metadata_only)]` derives only identity and role relationships, even with `engine`.
 pub use typed_cedar_macros::Action;
 /// Derives an action group (a parent-only action).
 pub use typed_cedar_macros::ActionGroup;
