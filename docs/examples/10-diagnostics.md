@@ -181,13 +181,13 @@ error[E0277]: entity reference to `schemafirst::authz::schema::photo_app::Album`
 Requesting an action group:
 
 ```text
-error[E0277]: `ReadOnly` is not a requestable action
+error[E0277]: `ReadOnly` is not a requestable Cedar action
   --> tests/ui/wrong_principal.rs:16:33
    |
 16 |     let _ = authz.check(&alice, ReadOnly, &photo);
-   |                   -----         ^^^^^^^^ not an action
+   |                   -----         ^^^^^^^^ not a Cedar action
    |
-   = note: action groups (`#[derive(ActionGroup)]`) are parents of actions; check one of their member actions instead
+   = note: derive `Action` for a requestable action; action groups cannot be requested
 ```
 
 A value type without a `CedarValue` impl:

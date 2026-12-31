@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use photoapp::*;
 use typed_cedar::{
-    Action, Authorizer, EntityType, Loader, Request, ToEntity, ToUid, Uid,
+    Authorizer, CedarAction, EntityType, Loader, Request, ToEntity, ToUid, Uid,
     testing::{self, CheckExt, Mode},
 };
 
@@ -413,6 +413,20 @@ fn with_modules() {
         text.contains("region: String") && text.contains("size: Long"),
         "{text}"
     );
+}
+
+#[test]
+fn external_only_needs_an_entity_name() {
+    struct RemoteUser;
+    impl EntityType for RemoteUser {
+        const TYPE_NAME: &'static str = "Identity::RemoteUser";
+    }
+
+    let text = typed_cedar::SchemaBuilder::new()
+        .external::<RemoteUser>()
+        .to_cedarschema()
+        .unwrap();
+    assert!(text.contains("external entity RemoteUser;"), "{text}");
 }
 
 #[test]

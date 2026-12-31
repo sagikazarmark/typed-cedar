@@ -23,6 +23,7 @@ Rust types onto Cedar declarations, so those mistakes become compile errors.
 - 🔗 **Hybrid**: keep your own structs (database rows, DTOs, token claims) and have them checked against a schema at compile time
 - 💬 **Errors in Cedar terms**: ``attribute `jobLevel` is declared as `Long`, but this field is a `String` ``, with did-you-mean suggestions
 - 🆔 **Typed uids**: `Uid<User>`, id newtypes and enumerated entity types as Rust enums
+- 🪶 **Lightweight clients**: share typed IDs, actions and compile-time checks with a WASM client without linking `cedar-policy`
 - 🪞 **Several structs per entity type**: views with computed attributes and parents
 - 📦 **Entity loaders**, sync and async, that fetch the principal, the resource and their ancestors
 - 🧩 **Extension types**: `ipaddr`, `decimal`, `datetime` and `duration`, with optional `jiff`, `time`, `rust_decimal`, `ipnet` and `uuid` support
@@ -120,6 +121,26 @@ error: attribute `jobLevel` is declared as `Long`, but this field is a `String`
   |                    ^^^^^^
 ```
 
+### Sharing types with a client
+
+The default `engine` feature provides Cedar conversions, schema generation and authorization.
+Set `default-features = false` in both the client and the shared types crate to use the same
+derives without the engine. A client can check the action/resource pairing without constructing
+the action's trusted context:
+
+```rust
+use typed_cedar::{Action, ResourceOf, Uid};
+
+fn check_target<A: Action, R: ResourceOf<A>>(
+    resource: &Uid<R>,
+) -> (&'static str, &'static str, &'static str, &str) {
+    (A::NAMESPACE, A::ID, R::TYPE_NAME, resource.id())
+}
+```
+
+See [Lightweight clients](https://github.com/sagikazarmark/typed-cedar/blob/main/docs/examples/11-clients.md)
+for Cargo setup, feature unification and migration from 0.1.0.
+
 ## Documentation
 
 Guides by use case, each with examples:
@@ -134,6 +155,7 @@ Guides by use case, each with examples:
 8. 🔗 [Hybrid](https://github.com/sagikazarmark/typed-cedar/blob/main/docs/examples/08-hybrid.md): your own structs checked against a schema at compile time
 9. 🧪 [Testing](https://github.com/sagikazarmark/typed-cedar/blob/main/docs/examples/09-testing.md): schema snapshots, conformance, fixtures, policy scenarios
 10. 💬 [Diagnostics](https://github.com/sagikazarmark/typed-cedar/blob/main/docs/examples/10-diagnostics.md): the compile errors you'll see, and what they mean
+11. 🪶 [Lightweight clients](https://github.com/sagikazarmark/typed-cedar/blob/main/docs/examples/11-clients.md): sharing types between a client and a server
 
 The [design document](https://github.com/sagikazarmark/typed-cedar/blob/main/docs/design.md) covers how Rust maps onto Cedar and how the compile-time checks work.
 API reference: [docs.rs/typed-cedar](https://docs.rs/typed-cedar) and [docs.rs/typed-cedar-build](https://docs.rs/typed-cedar-build).

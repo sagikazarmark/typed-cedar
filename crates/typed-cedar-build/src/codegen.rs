@@ -92,11 +92,13 @@ pub(crate) fn generate(schema: &ir::Schema, opts: &Options) -> Result<Output, Er
         /// The Cedar schema this module was generated from.
         pub const SCHEMA_SOURCE: &str = #src;
 
-        /// The schema, parsed once.
-        pub fn schema() -> &'static #p::cedar_policy::Schema {
-            static SCHEMA: #p::LazyLock<#p::cedar_policy::Schema> =
-                #p::LazyLock::new(|| #p::parse_schema(SCHEMA_SOURCE));
-            &SCHEMA
+        #p::if_engine! {
+            /// The schema, parsed once.
+            pub fn schema() -> &'static #p::cedar_policy::Schema {
+                static SCHEMA: #p::LazyLock<#p::cedar_policy::Schema> =
+                    #p::LazyLock::new(|| #p::parse_schema(SCHEMA_SOURCE));
+                &SCHEMA
+            }
         }
 
         #body

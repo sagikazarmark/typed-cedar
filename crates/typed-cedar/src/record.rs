@@ -8,6 +8,13 @@ use crate::SchemaGen;
 /// A struct that is a Cedar record: an attribute value, an action context, or fields flattened
 /// into another record. Implemented by `#[derive(Record)]`.
 pub trait Record {
+    /// The record's attribute values; absent optional attributes are skipped.
+    #[doc(hidden)]
+    fn __fields(&self, out: &mut Vec<(String, RestrictedExpression)>);
+}
+
+/// A record whose fields can be registered in a schema.
+pub trait DescribeRecord {
     /// The record type: inline, or a reference to the common type it declares.
     #[doc(hidden)]
     fn __describe(generator: &mut SchemaGen) -> ir::Type;
@@ -15,10 +22,6 @@ pub trait Record {
     /// The record's attributes (for flattening).
     #[doc(hidden)]
     fn __describe_fields(generator: &mut SchemaGen) -> ir::Record;
-
-    /// The record's attribute values; absent optional attributes are skipped.
-    #[doc(hidden)]
-    fn __fields(&self, out: &mut Vec<(String, RestrictedExpression)>);
 }
 
 /// Builds a record value. Duplicate keys (from flattening) are a bug in the type definitions.

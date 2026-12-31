@@ -344,7 +344,7 @@ pub fn describe_attrs(fields: &[Field], computed: &[Computed]) -> TokenStream {
                 let t = &f.ty;
                 let k = krate();
                 out.extend(quote_spanned! {span=>
-                    attrs.attrs.extend(<#t as #k::Record>::__describe_fields(g).attrs);
+                    attrs.attrs.extend(<#t as #k::DescribeRecord>::__describe_fields(g).attrs);
                 });
             }
             _ => {}
@@ -412,6 +412,25 @@ pub fn lazy_static(ty: TokenStream, init: TokenStream) -> TokenStream {
 pub fn self_ty(ident: &Ident, generics: &syn::Generics) -> TokenStream {
     let (_, ty_generics, _) = generics.split_for_impl();
     quote!(#ident #ty_generics)
+}
+
+/// Type-check assertions in the derived type's scope, so `Self` in field types
+/// and where clauses still refers to that type. The local trait adds no API.
+pub fn type_checks(input: &syn::DeriveInput, checks: TokenStream) -> TokenStream {
+    if checks.is_empty() {
+        return TokenStream::new();
+    }
+    let ident = &input.ident;
+    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();
+    quote! {
+        const _: () = {
+            #[allow(dead_code)]
+            trait __TypedCedarChecks { fn check(); }
+            impl #impl_generics __TypedCedarChecks for #ident #ty_generics #where_clause {
+                fn check() { #checks }
+            }
+        };
+    }
 }
 
 /// Rejects generics on types that implement 'static-only traits.

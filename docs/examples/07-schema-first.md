@@ -224,7 +224,7 @@ src/authz/generated.rs is out of date with its schema (first difference at line 
 With a schema, Cedar parses JSON contexts using the declared types: plain strings for `ipaddr`, `{type, id}` objects for entities. So any serde type works as an action's context, without a context derive:
 
 ```rust
-use typed_cedar::{Action, SerdeContext};
+use typed_cedar::{CedarAction, SerdeContext};
 
 #[derive(serde::Serialize)]
 struct ViewCtx { authenticated: bool, #[serde(rename = "sourceIp")] source_ip: String }

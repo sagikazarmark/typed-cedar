@@ -11,7 +11,7 @@ use typed_cedar_ir as ir;
 pub use typed_cedar_ir::Mode;
 
 use crate::{
-    Action, Authorizer, Check, SchemaBuilder, ToUid,
+    Authorizer, CedarAction, Check, SchemaBuilder, ToUid,
     action::{AcceptsPrincipal, AcceptsResource},
     error::chain,
     request::IntoEntity,
@@ -507,7 +507,7 @@ impl Scenarios<'_> {
     where
         P: ToUid + ?Sized,
         A: AcceptsPrincipal<P::Entity>,
-        A: Action,
+        A: CedarAction,
         R: ToUid + ?Sized,
         A: AcceptsResource<R::Entity>,
     {
@@ -533,7 +533,7 @@ impl Scenarios<'_> {
     where
         P: ToUid + ?Sized,
         A: AcceptsPrincipal<P::Entity>,
-        A: Action,
+        A: CedarAction,
         R: ToUid + ?Sized,
         A: AcceptsResource<R::Entity>,
     {
@@ -544,7 +544,7 @@ impl Scenarios<'_> {
     where
         P: ToUid + ?Sized,
         A: AcceptsPrincipal<P::Entity>,
-        A: Action,
+        A: CedarAction,
         R: ToUid + ?Sized,
         A: AcceptsResource<R::Entity>,
     {

@@ -59,7 +59,7 @@ let req = Request::from_dyn(&user, &action, &resource_uid)?;   // Err(Error::Not
 ### The pieces
 
 ```rust
-use typed_cedar::{Action, ToEntity, ToUid};
+use typed_cedar::{CedarAction, ToEntity, ToUid};
 
 let action_uid: &cedar_policy::EntityUid = ViewPhoto::uid();
 let ctx: cedar_policy::Context = ViewPhoto { .. }.to_context();

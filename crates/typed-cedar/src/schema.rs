@@ -9,7 +9,10 @@ use std::{
 use cedar_policy::{Entity, SchemaFragment};
 use typed_cedar_ir as ir;
 
-use crate::{Action, ActionGroup, ActionSet, EntityType, Record, ToEntity, kinds::Kind};
+use crate::{
+    DescribeAction, DescribeActionGroup, DescribeActionSet, DescribeEntity, DescribeRecord,
+    DescribeView, EntityType, kinds::Kind,
+};
 
 /// Collects schema declarations by walking from roots. Derives call into it; you normally use
 /// [`SchemaBuilder`] instead.
@@ -19,7 +22,7 @@ pub struct SchemaGen {
     visited: HashSet<&'static str>,
     /// Which Rust type declared each Cedar declaration (`"entity PhotoApp::User"` -> type).
     origins: HashMap<String, &'static str>,
-    externals: BTreeSet<String>,
+    externals: BTreeSet<&'static str>,
     errors: Vec<String>,
     views: Vec<View>,
 }
@@ -40,46 +43,36 @@ impl SchemaGen {
     }
 
     /// Registers entity type `E` (once) and returns its name.
-    pub fn entity<E: EntityType>(&mut self) -> String {
-        if self.visited.insert(type_name::<E>()) {
-            if self.externals.contains(E::TYPE_NAME) {
-                self.__define_entity(
-                    type_name::<E>(),
-                    E::TYPE_NAME,
-                    ir::EntityType {
-                        member_of: Vec::new(),
-                        kind: ir::EntityKind::External,
-                        doc: None,
-                    },
-                );
-            } else {
-                E::__describe(self);
-            }
+    pub fn entity<E: DescribeEntity>(&mut self) -> String {
+        if self.externals.contains(E::TYPE_NAME) {
+            self.__declare_external::<E>();
+        } else if self.visited.insert(type_name::<E>()) {
+            E::__describe(self);
         }
         E::TYPE_NAME.to_owned()
     }
 
     /// Registers action `A` (once), with its parents and everything it references.
-    pub fn action<A: Action>(&mut self) {
+    pub fn action<A: DescribeAction>(&mut self) {
         if self.visited.insert(type_name::<A>()) {
             A::__describe(self);
         }
     }
 
     /// Registers action group `G` (once).
-    pub fn action_group<G: ActionGroup>(&mut self) {
+    pub fn action_group<G: DescribeActionGroup>(&mut self) {
         if self.visited.insert(type_name::<G>()) {
             G::__describe(self);
         }
     }
 
     /// Registers every action of set `S`.
-    pub fn action_set<S: ActionSet>(&mut self) {
+    pub fn action_set<S: DescribeActionSet>(&mut self) {
         S::__describe(self);
     }
 
     /// The type of record `R`, registering it if it is a common type.
-    pub fn record<R: Record + ?Sized>(&mut self) -> ir::Type {
+    pub fn record<R: DescribeRecord + ?Sized>(&mut self) -> ir::Type {
         R::__describe(self)
     }
 
@@ -89,7 +82,7 @@ impl SchemaGen {
     }
 
     /// Registers the shape of view `V`, for comparing it against a schema.
-    pub fn view<V: ToEntity>(&mut self) {
+    pub fn view<V: DescribeView>(&mut self) {
         if self.visited.insert(type_name::<V>()) {
             let view = V::__view(self);
             self.views.push(view);
@@ -121,8 +114,18 @@ impl SchemaGen {
 
     #[doc(hidden)]
     pub fn __declare_external<E: EntityType>(&mut self) {
-        self.externals.insert(E::TYPE_NAME.to_owned());
-        self.entity::<E>();
+        self.externals.insert(E::TYPE_NAME);
+        if self.visited.insert(type_name::<E>()) {
+            self.__define_entity(
+                type_name::<E>(),
+                E::TYPE_NAME,
+                ir::EntityType {
+                    member_of: Vec::new(),
+                    kind: ir::EntityKind::External,
+                    doc: None,
+                },
+            );
+        }
     }
 
     fn claim(&mut self, key: String, rust: &'static str) -> bool {
@@ -274,25 +277,25 @@ impl SchemaBuilder {
     }
 
     /// Adds an action as a root.
-    pub fn action<A: Action>(mut self) -> Self {
+    pub fn action<A: DescribeAction>(mut self) -> Self {
         self.roots.push(Root::Visit(|g| g.action::<A>()));
         self
     }
 
     /// Adds every action of a set as a root.
-    pub fn action_set<S: ActionSet>(mut self) -> Self {
+    pub fn action_set<S: DescribeActionSet>(mut self) -> Self {
         self.roots.push(Root::Visit(|g| g.action_set::<S>()));
         self
     }
 
     /// Adds an action group as a root (groups are otherwise reached through their members).
-    pub fn action_group<G: ActionGroup>(mut self) -> Self {
+    pub fn action_group<G: DescribeActionGroup>(mut self) -> Self {
         self.roots.push(Root::Visit(|g| g.action_group::<G>()));
         self
     }
 
     /// Adds an entity type that no action reaches.
-    pub fn entity<E: EntityType>(mut self) -> Self {
+    pub fn entity<E: DescribeEntity>(mut self) -> Self {
         self.roots.push(Root::Visit(|g| {
             g.entity::<E>();
         }));
@@ -300,7 +303,7 @@ impl SchemaBuilder {
     }
 
     /// Adds a common type that nothing references.
-    pub fn common_type<R: Record>(mut self) -> Self {
+    pub fn common_type<R: DescribeRecord>(mut self) -> Self {
         self.roots.push(Root::Visit(|g| {
             g.record::<R>();
         }));
@@ -317,7 +320,7 @@ impl SchemaBuilder {
 
     /// Adds a view struct (`#[cedar(entity = X)]`), so conformance tests compare it too. Views
     /// don't change the generated schema.
-    pub fn view<V: ToEntity>(mut self) -> Self {
+    pub fn view<V: DescribeView>(mut self) -> Self {
         self.roots.push(Root::Visit(|g| g.view::<V>()));
         self
     }

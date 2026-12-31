@@ -1,6 +1,6 @@
 # typed-cedar: design
 
-Status: **v4, implemented.** The code below follows the implementation; snippets are abbreviated (`..` elides fields). Working, tested versions live in `tests/photoapp`, `tests/identity` and `tests/schemafirst`. **Example code for every use case: [examples/](examples/README.md).**
+Status: **v5, implemented.** The code below follows the implementation; snippets are abbreviated (`..` elides fields). Working, tested versions live in `tests/photoapp`, `tests/identity`, `tests/schemafirst` and `tests/client`. **Example code for every use case: [examples/](examples/README.md).**
 
 Targets `cedar-policy` 4.15 (MSRV 1.89).
 
@@ -13,6 +13,7 @@ Targets `cedar-policy` 4.15 (MSRV 1.89).
   - decisions recorded for actions, namespaces and diagnostics;
   - hybrid schema data travels via a `macro_rules!` callback, so it works across crates.
 - v4: implemented; the docs follow the real API.
+- v5: separate metadata, engine conversions and schema description; support lightweight clients.
 
 ## TL;DR
 
@@ -48,7 +49,14 @@ typed-cedar-ir       internal schema model: JSON (de)serialization, Cedar-syntax
 typed-cedar-build    build.rs / xtask helper: parses .cedarschema or JSON, writes generated source
 ```
 
-Users depend on `typed-cedar` only, plus `typed-cedar-build` as a build dependency for schema-first. `typed-cedar-ir` is not a public API. A proc-macro crate can't export anything but macros, hence the split, as with serde/serde_derive and clap/clap_derive. Optional parts (`testing`, async loaders, jiff, ...) are features, not crates.
+Users depend on `typed-cedar` only, plus `typed-cedar-build` as a build dependency for schema-first. `typed-cedar-ir` is not a public API. A proc-macro crate can't export anything but macros, hence the split, as with serde/serde_derive and clap/clap_derive. Optional parts (`engine`, `testing`, jiff, ...) are features, not crates.
+
+The default `engine` feature adds whole traits and implementations. It never adds requirements
+to a metadata trait. A client can depend on the same types with defaults disabled (see
+[lightweight clients](examples/11-clients.md)). The derives and generated schema accessor
+use a `macro_rules!` gate defined by `typed-cedar`: the selected target dependency controls
+expansion, not features of the consuming crate or build host. The IR and Cedar can still run
+on the build host without being linked for the target.
 
 Possible later split: a small `typed-cedar-core` crate holding only the traits generated code implements. Shared entity crates would then depend on that rarely-changing crate, so a breaking change to the authorizer or the loaders wouldn't break them. Not worth it before the traits settle.
 
@@ -63,13 +71,19 @@ These are the traits a user sees. Internal plumbing is `#[doc(hidden)]`.
 /// the entity struct itself.
 pub trait EntityType: 'static {
     const TYPE_NAME: &'static str;                     // validated at macro time
+}
+pub trait CedarEntityType: EntityType {
     fn type_name() -> &'static cedar_policy::EntityTypeName;  // per-type LazyLock (EntityTypeName can't be const, cedar#1828)
-    #[doc(hidden)] fn __describe(gen: &mut SchemaGen); // registers the definition for schema generation
+}
+pub trait DescribeEntity: EntityType {
+    #[doc(hidden)] fn __describe(generator: &mut SchemaGen);
 }
 
 /// Anything that names one entity of a known type: Uid<E>, #[derive(EntityId)] newtypes, entity values, &T.
-pub trait ToUid {
+pub trait EntityRef {
     type Entity: EntityType;
+}
+pub trait ToUid: EntityRef<Entity: CedarEntityType> {
     fn entity_id(&self) -> cedar_policy::EntityId;
     fn uid(&self) -> cedar_policy::EntityUid;          // provided
     /// `Some` for entity values (the derive overrides it), `None` for ids. This is how `Request::new`
@@ -87,14 +101,21 @@ pub trait ToEntity: ToUid {
 pub trait Action {
     const NAMESPACE: &'static str;
     const ID: &'static str;
+}
+pub trait CedarAction: Action {
     fn uid() -> &'static cedar_policy::EntityUid;
     fn to_context(&self) -> cedar_policy::Context;     // the action's fields are its context
+}
+pub trait DescribeAction: Action {
+    #[doc(hidden)] fn __describe(generator: &mut SchemaGen);
 }
 
 /// A parent-only action (no appliesTo). It cannot be requested.
 pub trait ActionGroup {
     const NAMESPACE: &'static str;
     const ID: &'static str;
+}
+pub trait CedarActionGroup: ActionGroup {
     fn uid() -> &'static cedar_policy::EntityUid;
 }
 
@@ -107,16 +128,23 @@ pub trait PrincipalOf<A: Action>: EntityType {}
 pub trait ResourceOf<A: Action>: EntityType {}         // same diagnostics
 
 /// A Rust type usable as an attribute, context or tag value. Implement it (or use `with = ...`) for your own types.
-pub trait CedarValue {
+pub trait ValueType {
     /// The Cedar type, as a kind marker (kinds::Long, kinds::Set<kinds::Str>, kinds::Entity<User>, ...):
     /// drives schema generation and the hybrid `Represents<K>` checks.
-    type Kind: kinds::Kind;
+    type Kind;
+}
+pub trait CedarValue: ValueType {
     fn to_expr(&self) -> cedar_policy::RestrictedExpression;
 }
 
 /// `P` may be a parent of `E` (`entity E in [P]`); checked for parent fields and computed parents.
 pub trait ParentOf<E: EntityType>: EntityType {}
 ```
+
+`Request::new` and `Authorizer::check` require `CedarAction`, whereas `SchemaBuilder::action`
+requires `DescribeAction`. The latter walks referenced `DescribeEntity`, `DescribeRecord` and
+`DescribeActionGroup` implementations. The schema builder checks `kinds::Kind` when it needs
+to register a value type; hybrid checks compare the markers directly, even without `engine`.
 
 ### Typed ids
 

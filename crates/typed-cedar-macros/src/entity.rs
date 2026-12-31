@@ -193,7 +193,7 @@ fn derive_struct(
     let tags_code = match tags.first() {
         Some(f) => {
             let t = &f.ty;
-            quote_spanned!(t.span()=> ::core::option::Option::Some(g.kind::<<#t as #p::TagsField>::Kind>()))
+            quote_spanned!(t.span()=> ::core::option::Option::Some(g.kind::<<#t as #p::TagsType>::Kind>()))
         }
         None => quote!(::core::option::Option::None),
     };
@@ -269,30 +269,39 @@ fn derive_struct(
         }
     };
 
+    let parent_check = common::type_checks(input, checks);
     let common_impls = quote! {
-        impl #impl_generics #k::ToUid for #self_ty #where_clause {
+        impl #impl_generics #k::EntityRef for #self_ty #where_clause {
             type Entity = #entity_ty;
-            fn entity_id(&self) -> #p::cedar_policy::EntityId { #entity_id }
-            fn __entity(&self) -> ::core::option::Option<#p::cedar_policy::Entity> {
-                ::core::option::Option::Some(#k::ToEntity::to_entity(self))
-            }
         }
 
-        impl #impl_generics #k::ToEntity for #self_ty #where_clause {
-            fn to_entity(&self) -> #p::cedar_policy::Entity {
-                #checks
-                let mut attrs = ::std::vec::Vec::new();
-                {
-                    let out = &mut attrs;
-                    #push_values
+        #parent_check
+
+        #p::if_engine! {
+            impl #impl_generics #k::ToUid for #self_ty #where_clause {
+                fn entity_id(&self) -> #p::cedar_policy::EntityId { #entity_id }
+                fn __entity(&self) -> ::core::option::Option<#p::cedar_policy::Entity> {
+                    ::core::option::Option::Some(#k::ToEntity::to_entity(self))
                 }
-                let mut parents: ::std::vec::Vec<#p::cedar_policy::EntityUid> = ::std::vec::Vec::new();
-                #parents_code
-                let mut tags = ::std::vec::Vec::new();
-                #tags_values
-                #p::__new_entity(#k::ToUid::uid(self), attrs, parents, tags)
             }
-            #view_tokens
+
+            impl #impl_generics #k::ToEntity for #self_ty #where_clause {
+                fn to_entity(&self) -> #p::cedar_policy::Entity {
+                    let mut attrs = ::std::vec::Vec::new();
+                    {
+                        let out = &mut attrs;
+                        #push_values
+                    }
+                    let mut parents: ::std::vec::Vec<#p::cedar_policy::EntityUid> = ::std::vec::Vec::new();
+                    #parents_code
+                    let mut tags = ::std::vec::Vec::new();
+                    #tags_values
+                    #p::__new_entity(#k::ToUid::uid(self), attrs, parents, tags)
+                }
+            }
+            impl #impl_generics #k::DescribeView for #self_ty #where_clause {
+                #view_tokens
+            }
         }
     };
 
@@ -341,10 +350,16 @@ fn derive_struct(
     Ok(quote! {
         impl #k::EntityType for #ident {
             const TYPE_NAME: &'static str = #full;
-            fn type_name() -> &'static #p::cedar_policy::EntityTypeName { #lazy }
-            fn __describe(g: &mut #k::SchemaGen) {
-                let decl = #shape;
-                g.__define_entity(::core::any::type_name::<Self>(), #full, decl);
+        }
+        #p::if_engine! {
+            impl #k::CedarEntityType for #ident {
+                fn type_name() -> &'static #p::cedar_policy::EntityTypeName { #lazy }
+            }
+            impl #k::DescribeEntity for #ident {
+                fn __describe(g: &mut #k::SchemaGen) {
+                    let decl = #shape;
+                    g.__define_entity(::core::any::type_name::<Self>(), #full, decl);
+                }
             }
         }
         impl #p::StandardEntity for #ident {}
@@ -413,13 +428,25 @@ fn derive_enum(
     Ok(quote! {
         impl #k::EntityType for #ident {
             const TYPE_NAME: &'static str = #full;
-            fn type_name() -> &'static #p::cedar_policy::EntityTypeName { #lazy }
-            fn __describe(g: &mut #k::SchemaGen) {
-                g.__define_entity(::core::any::type_name::<Self>(), #full, #p::ir::EntityType {
-                    member_of: ::std::vec::Vec::new(),
-                    kind: #p::ir::EntityKind::Enum(::std::vec![#(::std::string::String::from(#ids)),*]),
-                    doc: #doc,
-                });
+        }
+        impl #k::EntityRef for #ident {
+            type Entity = Self;
+        }
+        impl #k::ValueType for #ident {
+            type Kind = #k::kinds::Entity<Self>;
+        }
+        #p::if_engine! {
+            impl #k::CedarEntityType for #ident {
+                fn type_name() -> &'static #p::cedar_policy::EntityTypeName { #lazy }
+            }
+            impl #k::DescribeEntity for #ident {
+                fn __describe(g: &mut #k::SchemaGen) {
+                    g.__define_entity(::core::any::type_name::<Self>(), #full, #p::ir::EntityType {
+                        member_of: ::std::vec::Vec::new(),
+                        kind: #p::ir::EntityKind::Enum(::std::vec![#(::std::string::String::from(#ids)),*]),
+                        doc: #doc,
+                    });
+                }
             }
         }
 
@@ -433,41 +460,42 @@ fn derive_enum(
             }
         }
 
-        impl #k::ToUid for #ident {
-            type Entity = Self;
-            fn entity_id(&self) -> #p::cedar_policy::EntityId {
-                #p::cedar_policy::EntityId::new(self.cedar_id())
-            }
-            fn __entity(&self) -> ::core::option::Option<#p::cedar_policy::Entity> {
-                ::core::option::Option::Some(#k::ToEntity::to_entity(self))
-            }
+        impl #k::EnumEntity for #ident {
+            fn cedar_id(&self) -> &'static str { Self::cedar_id(self) }
         }
 
-        impl #k::ToEntity for #ident {
-            fn to_entity(&self) -> #p::cedar_policy::Entity {
-                #p::cedar_policy::Entity::new_no_attrs(#k::ToUid::uid(self), ::std::collections::HashSet::new())
+        #p::if_engine! {
+            impl #k::ToUid for #ident {
+                fn entity_id(&self) -> #p::cedar_policy::EntityId {
+                    #p::cedar_policy::EntityId::new(self.cedar_id())
+                }
+                fn __entity(&self) -> ::core::option::Option<#p::cedar_policy::Entity> {
+                    ::core::option::Option::Some(#k::ToEntity::to_entity(self))
+                }
             }
-            fn __view(_: &mut #k::SchemaGen) -> #p::View {
-                ::core::panic!("enum entity types have no views")
+
+            impl #k::ToEntity for #ident {
+                fn to_entity(&self) -> #p::cedar_policy::Entity {
+                    #p::cedar_policy::Entity::new_no_attrs(#k::ToUid::uid(self), ::std::collections::HashSet::new())
+                }
             }
-        }
 
-        impl #k::CedarValue for #ident {
-            type Kind = #k::kinds::Entity<Self>;
-            fn to_expr(&self) -> #p::cedar_policy::RestrictedExpression {
-                #p::cedar_policy::RestrictedExpression::new_entity_uid(#k::ToUid::uid(self))
+            impl #k::CedarValue for #ident {
+                fn to_expr(&self) -> #p::cedar_policy::RestrictedExpression {
+                    #p::cedar_policy::RestrictedExpression::new_entity_uid(#k::ToUid::uid(self))
+                }
             }
-        }
 
-        impl ::core::convert::From<#ident> for #p::cedar_policy::EntityUid {
-            fn from(v: #ident) -> Self { #k::ToUid::uid(&v) }
-        }
+            impl ::core::convert::From<#ident> for #p::cedar_policy::EntityUid {
+                fn from(v: #ident) -> Self { #k::ToUid::uid(&v) }
+            }
 
-        impl ::core::convert::TryFrom<&#p::cedar_policy::EntityUid> for #ident {
-            type Error = #k::UidError;
-            fn try_from(euid: &#p::cedar_policy::EntityUid) -> ::core::result::Result<Self, Self::Error> {
-                #p::check_type::<Self>(euid)?;
-                ::core::str::FromStr::from_str(euid.id().unescaped())
+            impl ::core::convert::TryFrom<&#p::cedar_policy::EntityUid> for #ident {
+                type Error = #k::UidError;
+                fn try_from(euid: &#p::cedar_policy::EntityUid) -> ::core::result::Result<Self, Self::Error> {
+                    #p::check_type::<Self>(euid)?;
+                    ::core::str::FromStr::from_str(euid.id().unescaped())
+                }
             }
         }
 

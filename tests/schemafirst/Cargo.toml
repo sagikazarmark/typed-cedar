@@ -9,15 +9,16 @@ license.workspace = true
 schema = "crate::authz::schema"
 
 [dependencies]
-typed-cedar = { workspace = true, features = ["testing"] }
-cedar-policy = { workspace = true }
+typed-cedar.workspace = true
 serde = { workspace = true }
-serde_json = { workspace = true }
 
 [build-dependencies]
 typed-cedar-build = { workspace = true }
 
 [dev-dependencies]
+typed-cedar = { workspace = true, features = ["default", "testing"] }
+cedar-policy = { workspace = true }
+serde_json = { workspace = true }
 trybuild = { workspace = true }
 typed-cedar-build = { workspace = true }
 

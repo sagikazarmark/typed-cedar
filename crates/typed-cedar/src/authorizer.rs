@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use cedar_policy::{Entities, Entity, EntityUid, PolicyId, PolicySet, Response, Schema};
 
 use crate::{
-    Action, ActionSet, Error, Request, ToEntity, ToUid,
+    ActionSet, CedarAction, Error, Request, ToEntity, ToUid,
     action::{AcceptsPrincipal, AcceptsResource},
     error::PolicyErrors,
     loader::{EntityLoader, Loader, is_action, load_closure_async},
@@ -62,7 +62,7 @@ impl Authorizer {
     where
         P: ToUid + ?Sized,
         A: AcceptsPrincipal<P::Entity>,
-        A: Action,
+        A: CedarAction,
         R: ToUid + ?Sized,
         A: AcceptsResource<R::Entity>,
     {

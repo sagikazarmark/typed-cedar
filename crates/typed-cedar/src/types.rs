@@ -10,10 +10,10 @@ use std::{fmt, str::FromStr};
     unused_imports,
     reason = "used by the extension type impls, each behind a feature"
 )]
-use cedar_policy::RestrictedExpression;
+#[cfg(feature = "engine")]
+use {crate::CedarValue, cedar_policy::RestrictedExpression};
 
-#[allow(unused_imports)]
-use crate::{CedarValue, kinds};
+use crate::{ValueType, kinds};
 
 /// A string that is not a valid value of an extension type.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -116,9 +116,11 @@ impl fmt::Display for IpNet {
     }
 }
 
-#[cfg(feature = "ipaddr")]
-impl CedarValue for IpNet {
+impl ValueType for IpNet {
     type Kind = kinds::IpAddr;
+}
+#[cfg(all(feature = "engine", feature = "ipaddr"))]
+impl CedarValue for IpNet {
     fn to_expr(&self) -> RestrictedExpression {
         RestrictedExpression::new_ip(self.to_string())
     }
@@ -204,9 +206,11 @@ impl fmt::Display for Decimal {
     }
 }
 
-#[cfg(feature = "decimal")]
-impl CedarValue for Decimal {
+impl ValueType for Decimal {
     type Kind = kinds::Decimal;
+}
+#[cfg(all(feature = "engine", feature = "decimal"))]
+impl CedarValue for Decimal {
     fn to_expr(&self) -> RestrictedExpression {
         RestrictedExpression::new_decimal(self.to_string())
     }
@@ -313,9 +317,11 @@ impl fmt::Display for Datetime {
     }
 }
 
-#[cfg(feature = "datetime")]
-impl CedarValue for Datetime {
+impl ValueType for Datetime {
     type Kind = kinds::Datetime;
+}
+#[cfg(all(feature = "engine", feature = "datetime"))]
+impl CedarValue for Datetime {
     fn to_expr(&self) -> RestrictedExpression {
         RestrictedExpression::new_datetime(self.to_string())
     }
@@ -453,9 +459,11 @@ impl fmt::Display for Duration {
     }
 }
 
-#[cfg(feature = "datetime")]
-impl CedarValue for Duration {
+impl ValueType for Duration {
     type Kind = kinds::Duration;
+}
+#[cfg(all(feature = "engine", feature = "datetime"))]
+impl CedarValue for Duration {
     fn to_expr(&self) -> RestrictedExpression {
         RestrictedExpression::new_duration(self.to_string())
     }
@@ -486,22 +494,31 @@ fn datetime_ms(ms: i64, what: &str) -> Datetime {
 mod jiff_impls {
     use super::*;
 
-    impl CedarValue for jiff::Timestamp {
+    impl ValueType for jiff::Timestamp {
         type Kind = kinds::Datetime;
+    }
+    #[cfg(feature = "engine")]
+    impl CedarValue for jiff::Timestamp {
         fn to_expr(&self) -> RestrictedExpression {
             datetime_ms(self.as_millisecond(), "jiff::Timestamp").to_expr()
         }
     }
 
-    impl CedarValue for jiff::ZonedDateTime {
+    impl ValueType for jiff::ZonedDateTime {
         type Kind = kinds::Datetime;
+    }
+    #[cfg(feature = "engine")]
+    impl CedarValue for jiff::ZonedDateTime {
         fn to_expr(&self) -> RestrictedExpression {
             datetime_ms(self.timestamp().as_millisecond(), "jiff::ZonedDateTime").to_expr()
         }
     }
 
-    impl CedarValue for jiff::SignedDuration {
+    impl ValueType for jiff::SignedDuration {
         type Kind = kinds::Duration;
+    }
+    #[cfg(feature = "engine")]
+    impl CedarValue for jiff::SignedDuration {
         fn to_expr(&self) -> RestrictedExpression {
             let ms = i64::try_from(self.as_millis()).unwrap_or(if self.is_negative() {
                 i64::MIN
@@ -517,16 +534,22 @@ mod jiff_impls {
 mod time_impls {
     use super::*;
 
-    impl CedarValue for time::OffsetDateTime {
+    impl ValueType for time::OffsetDateTime {
         type Kind = kinds::Datetime;
+    }
+    #[cfg(feature = "engine")]
+    impl CedarValue for time::OffsetDateTime {
         fn to_expr(&self) -> RestrictedExpression {
             let ms = i64::try_from(self.unix_timestamp_nanos() / 1_000_000).unwrap_or(i64::MAX);
             datetime_ms(ms, "time::OffsetDateTime").to_expr()
         }
     }
 
-    impl CedarValue for time::Duration {
+    impl ValueType for time::Duration {
         type Kind = kinds::Duration;
+    }
+    #[cfg(feature = "engine")]
+    impl CedarValue for time::Duration {
         fn to_expr(&self) -> RestrictedExpression {
             let ms = i64::try_from(self.whole_milliseconds()).unwrap_or(if self.is_negative() {
                 i64::MIN
@@ -556,8 +579,11 @@ mod rust_decimal_impls {
         }
     }
 
-    impl CedarValue for rust_decimal::Decimal {
+    impl ValueType for rust_decimal::Decimal {
         type Kind = kinds::Decimal;
+    }
+    #[cfg(feature = "engine")]
+    impl CedarValue for rust_decimal::Decimal {
         /// Rounds to 4 decimal places; panics beyond Cedar's range (about ±922 trillion).
         fn to_expr(&self) -> RestrictedExpression {
             Decimal::from(*self).to_expr()
@@ -571,8 +597,11 @@ mod ipnet_impls {
 
     macro_rules! net {
         ($($ty:ty),*) => {$(
-            impl CedarValue for $ty {
+            impl ValueType for $ty {
                 type Kind = kinds::IpAddr;
+            }
+            #[cfg(feature = "engine")]
+            impl CedarValue for $ty {
                 fn to_expr(&self) -> RestrictedExpression { RestrictedExpression::new_ip(self.to_string()) }
             }
         )*};
@@ -590,8 +619,11 @@ mod ipnet_impls {
 }
 
 #[cfg(feature = "uuid")]
-impl CedarValue for uuid::Uuid {
+impl ValueType for uuid::Uuid {
     type Kind = kinds::Str;
+}
+#[cfg(all(feature = "engine", feature = "uuid"))]
+impl CedarValue for uuid::Uuid {
     fn to_expr(&self) -> RestrictedExpression {
         RestrictedExpression::new_string(self.to_string())
     }

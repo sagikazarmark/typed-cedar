@@ -30,6 +30,11 @@ namespace PhotoApp {
   };
   action editPhoto appliesTo { principal: [User], resource: [Photo], context: RequestInfo };
   action deletePhoto appliesTo { principal: [User], resource: [Photo] };
+  action selectVisibility appliesTo {
+    principal: [User],
+    resource: [Visibility],
+    context: { previous: Visibility },
+  };
 }
 
 namespace Billing::Core {

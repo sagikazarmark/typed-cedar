@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use schemafirst::{authz::schema, ids::UserId, rows, structs};
 use typed_cedar::{
-    Action, Authorizer, Loader, SerdeContext, ToEntity, Uid,
+    Action, Authorizer, CedarAction, Loader, SerdeContext, ToEntity, Uid,
     testing::{self, CheckExt, Mode},
 };
 
@@ -61,7 +61,7 @@ fn generated_module() {
     );
     assert_eq!(
         schema::photo_app::Actions::CEDAR_IDS,
-        ["deletePhoto", "editPhoto", "viewPhoto"]
+        ["deletePhoto", "editPhoto", "selectVisibility", "viewPhoto"]
     );
     assert!(matches!(
         schema::photo_app::Actions::from_id("deletePhoto"),

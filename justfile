@@ -3,7 +3,7 @@ set default-list
 set ignore-comments
 
 # Run the CI jobs.
-ci: fmt clippy test package doc audit deny
+ci: fmt clippy test client package doc audit deny
 
 # Check formatting.
 fmt:
@@ -16,6 +16,23 @@ clippy:
 # Run the test suite.
 test:
     cargo test --workspace --all-features --locked
+
+# Test the client separately: the server would enable the engine through feature unification.
+client:
+    #!/usr/bin/env bash
+    set -eu
+    cargo test -p client --locked
+    cargo check -p client --locked --target wasm32-unknown-unknown
+    cargo check -p typed-cedar --locked --no-default-features --features engine
+    RUSTDOCFLAGS="--deny warnings" cargo doc -p typed-cedar --no-default-features --no-deps --locked
+    for target in "$(rustc -vV | sed -n 's/^host: //p')" wasm32-unknown-unknown; do
+        tree=$(cargo tree -p client --locked --target "$target" -e normal,no-proc-macro --prefix none \
+            --features typed-cedar/ipaddr,typed-cedar/decimal,typed-cedar/datetime)
+        if grep -q '^cedar-policy ' <<< "$tree"; then
+            echo "Unexpected cedar-policy dependency on $target" >&2
+            exit 1
+        fi
+    done
 
 # `cargo publish` without uploading, as the Release workflow packages: catches files missing from
 # the packages.

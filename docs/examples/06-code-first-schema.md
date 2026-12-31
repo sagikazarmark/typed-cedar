@@ -187,6 +187,9 @@ let full: cedar_policy::Schema = cedar_policy::Schema::schema_link_complete([
 ])?;
 ```
 
+`external::<E>()` needs only `EntityType` because it emits the name. The owner uses
+`entity::<E>()`, which requires `DescribeEntity` to emit the definition.
+
 `cedar_policy::Schema::from_schema_fragments` does not link externals: it reports a duplicate entity type.
 
 Without externals, combine builders instead (e.g. in a platform crate that owns the full schema): libraries expose `pub fn schema() -> SchemaBuilder` for their part, and `SchemaBuilder::merge(other)` combines them into one schema:

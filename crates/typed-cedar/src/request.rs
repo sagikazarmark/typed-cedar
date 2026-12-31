@@ -3,7 +3,7 @@
 use cedar_policy::{Context, Entity, EntityUid};
 
 use crate::{
-    Action, ActionSet, Error, ToEntity, ToUid,
+    ActionSet, CedarAction, Error, ToEntity, ToUid,
     action::{AcceptsPrincipal, AcceptsResource},
     error::NotApplicable,
 };
@@ -36,7 +36,7 @@ impl Request {
     where
         P: ToUid + ?Sized,
         A: AcceptsPrincipal<P::Entity>,
-        A: Action,
+        A: CedarAction,
         R: ToUid + ?Sized,
         A: AcceptsResource<R::Entity>,
     {

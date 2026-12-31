@@ -7,7 +7,7 @@
 //! Every bound goes through a helper trait on the field's *kind* (rather than an associated
 //! type equality), so rustc reports the custom message instead of a bare type mismatch.
 
-use crate::{kinds, value::AttrValue};
+use crate::{kinds, value::AttrType};
 
 /// Kind `Self` is kind `K`.
 #[diagnostic::on_unimplemented(
@@ -25,7 +25,7 @@ impl<K> KindEq<K> for K {}
 )]
 pub trait Represents<K> {}
 
-impl<T: AttrValue + ?Sized, K> Represents<K> for T where T::Kind: KindEq<K> {}
+impl<T: AttrType + ?Sized, K> Represents<K> for T where T::Kind: KindEq<K> {}
 
 /// Two entity types are the same.
 #[diagnostic::on_unimplemented(
@@ -60,7 +60,7 @@ pub const fn assert_represents<K, F: Represents<K> + ?Sized>() {}
 /// Asserts that field type `F` references an entity of type `E`.
 pub const fn assert_entity_ref<E, F>()
 where
-    F: AttrValue + ?Sized,
+    F: AttrType + ?Sized,
     F::Kind: EntityKindOf<E>,
 {
 }
@@ -68,7 +68,7 @@ where
 /// Asserts that field type `F` is a record (its shape is checked where the record is defined).
 pub const fn assert_record<F>()
 where
-    F: AttrValue + ?Sized,
+    F: AttrType + ?Sized,
     F::Kind: RecordKind,
 {
 }
@@ -79,7 +79,7 @@ pub const fn assert_same_entity<A: SameEntity<B>, B>() {}
 /// Asserts that a tags field's value type has Cedar type `K`.
 pub const fn assert_tags<K, F>()
 where
-    F: crate::value::TagsField + ?Sized,
+    F: crate::value::TagsType + ?Sized,
     F::Kind: KindEq<K>,
 {
 }
