@@ -3,7 +3,7 @@ set default-list
 set ignore-comments
 
 # Run the CI jobs.
-ci: fmt clippy test client package doc audit deny
+ci: check-workflows fmt clippy test client package doc audit deny
 
 # Check formatting.
 fmt:
@@ -51,3 +51,7 @@ audit:
 # Check licenses, advisories and sources.
 deny:
     cargo deny check
+
+# Validate GitHub Actions workflows.
+check-workflows:
+    actionlint .github/workflows/*.yaml

@@ -17,6 +17,26 @@
         "type": "github"
       }
     },
+    "extras": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798533859,
+        "narHash": "sha256-hyh/JHg1/lswFq28y/KYogmmoEHD8mKomLOcUzBx1uo=",
+        "owner": "sagikazarmark",
+        "repo": "devenv-extras",
+        "rev": "c7e2523032e7f203c180fbfdac6163e684a3ecf6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sagikazarmark",
+        "repo": "devenv-extras",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "inputs": {
         "nixpkgs-src": "nixpkgs-src"
@@ -33,6 +53,21 @@
         "owner": "cachix",
         "ref": "rolling",
         "repo": "devenv-nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-multiverse": {
+      "locked": {
+        "lastModified": 1798386882,
+        "narHash": "sha256-trNCjHJeLqbkOPYIt8XCPU6MWOEjsvU0fjj6cVBmXFM=",
+        "owner": "fzakaria",
+        "repo": "nixpkgs-multiverse",
+        "rev": "7fb692e2110f6d78b4352cd54eb09ae1144736db",
+        "type": "github"
+      },
+      "original": {
+        "owner": "fzakaria",
+        "repo": "nixpkgs-multiverse",
         "type": "github"
       }
     },
@@ -56,7 +91,9 @@
     "root": {
       "inputs": {
         "devenv": "devenv",
+        "extras": "extras",
         "nixpkgs": "nixpkgs",
+        "nixpkgs-multiverse": "nixpkgs-multiverse",
         "rust-overlay": "rust-overlay"
       }
     },
