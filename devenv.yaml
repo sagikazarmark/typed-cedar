@@ -2,8 +2,17 @@
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
+  nixpkgs-multiverse:
+    url: github:fzakaria/nixpkgs-multiverse
   rust-overlay:
     url: github:oxalica/rust-overlay
     inputs:
       nixpkgs:
         follows: nixpkgs
+  extras:
+    url: github:sagikazarmark/devenv-extras
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+imports:
+  - extras/modules
